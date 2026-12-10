@@ -7,9 +7,9 @@
 <link rel="icon" href="/vue/images/logo.svg">
 <link rel="stylesheet" href="/vue/vendor/style.css">
 <link rel="stylesheet" href="/vue/vendor/theme.css">
-<link rel="stylesheet" href="/vue/portal.css?v=portal3">
-<?php foreach(['arcade','mahjong','ways'] as $css): ?><link rel="stylesheet" href="/vue/games/<?= $css ?>.css?v=portal3"><?php endforeach ?>
-<script type="module" src="/vue/portal.js?v=portal3"></script>
+<link rel="stylesheet" href="/vue/portal.css?v=sound4">
+<?php foreach(['arcade','mahjong','ways'] as $css): ?><link rel="stylesheet" href="/vue/games/<?= $css ?>.css?v=sound4"><?php endforeach ?>
+<script type="module" src="/vue/portal.js?v=sound4"></script>
 </head><body>
 <header class="main-navbar"><div class="bound toolbar">
 <a class="navbar-brand" href="/"><span class="brand-logo-fallback">浩</span>浩天娱乐城</a>

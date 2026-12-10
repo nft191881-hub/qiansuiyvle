@@ -12,7 +12,7 @@ function abort(int $code=404,string $message=''):never {
     exit;
 }
 if(!in_array($_SERVER['REQUEST_METHOD'],['HEAD','GET'],true)) abort(405);
-if(preg_match('~^/vue/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]+\.(?:js|css|jpg|png|svg|webp|txt)$~D',$path)) {
+if(preg_match('~^/vue/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]+\.(?:js|css|jpg|png|svg|webp|mp3|txt)$~D',$path)) {
     if(!is_file($_SERVER['DOCUMENT_ROOT'].$path)) abort();
     header('Cache-Control: public, max-age=600');
     return false;
@@ -38,7 +38,7 @@ $router->get('/games/{slug}','GameController@show');
 $router->get('/news','NewsController@index');
 $router->get('/news/{slug}','NewsController@show');
 $router->get('/vip','VipController@index');
-$router->get('/me',function(){view('me',['items'=>Database::fetchAll('SELECT name,slug,icon,is_free FROM games WHERE status="active"')]);});
+$router->get('/me',function(){view('me',['items'=>Database::fetchAll('SELECT name,slug,icon,is_free,demo_url,is_featured FROM games WHERE status="active"')]);});
 $router->dispatch('GET',$path);
 
 // The upstream helper loads the unmodified admin / client views in a full install.

@@ -1,3 +1,4 @@
+import {localEffects} from './sounds.js?v=4';
 import {festivalGame} from './festival.js';
 import {playSpin} from './pg/game-engine.js';
 import {EXPERIMENTAL_PROFILE} from './pg/config.js';
@@ -20,7 +21,7 @@ function pgRound(rng){
  const cells=r.lineWins.flatMap(w=>w.line.map(([row,col])=>col*3+row));
  const columns=[0,1,2].map(c=>r.grid.map(row=>row[c]));
  const label=[r.featureTriggered?'福虎重转':'',r.fullGrid?'满屏 ×10':'',r.hit?r.lineWins.length+' 条连线':''].filter(Boolean).join(' · ');
- return {columns,cells,label,points:r.totalWin};
+ return {columns,cells,label,points:r.totalWin,feature:r.featureTriggered};
 }
 function piece(id,type){
  if(id===null)return '<i class="tile emptyTile" aria-label="空格"></i>';
@@ -50,6 +51,7 @@ export function mount(root,id,game,onBack){
  const width=variant?.heights.length??(type===2?5:3);
  const drawTile=variant?.piece??(v=>piece(v,type));
  let mode=0, moving=false, timer, stopped=false, sound=false, audio;
+ const fx=(id===6||id===7)?localEffects(id):null;
  const key='ht-arcade-'+game[5]+'-';
  const fmt=n=>n.toLocaleString('zh-CN');
  const get=k=>{try{return sessionStorage.getItem(key+k)}catch{return null}};
@@ -63,7 +65,7 @@ export function mount(root,id,game,onBack){
   </div>
   <div class="gameHeading">
    <div class="portrait" style="--pos:${[.25,50,99.75][type%3]}%;--row:${id>=12?50:.3}%"></div>
-   <div><small>${game[4]} 风格 · 免费试玩</small><h2>${game[0]}</h2></div>
+   <div><small>${type===2?'本站合集':game[4]+' 风格'} · 免费试玩</small><h2>${game[0]}</h2></div>
   </div>
   ${type===2?`<label class="modes">切换玩法<select aria-label="切换玩法">${modes.map(([n],i)=>'<option value="'+i+'">'+n+'</option>').join('')}</select></label>`:''}
   <div class="totals">
@@ -142,7 +144,7 @@ export function mount(root,id,game,onBack){
  }
  start.onclick=()=>{
   if(moving||stopped)return;
-  lock(true);tone(340);
+  lock(true);if(fx)fx.play('spin');else tone(340);
   const frames=variant?variant.run():[type===0?pgRound(rng):type===1?olympus(rng):classic(rng,mode)];
   const res=frames.at(-1);
   const earned=frames.reduce((sum,f)=>sum+f.points,0);
@@ -173,7 +175,7 @@ export function mount(root,id,game,onBack){
     const label=variant?.multipliers&&combos?combos+' 连消':res.label;
     status.textContent=(label?label+' · ':'')+(earned?'+'+fmt(earned)+' 分':'本局未得分');
     status.classList.toggle('earned',earned>0);
-    tone(earned?740:240);
+    if(fx)fx.play(res.feature?'feature':earned?'win':'lose');else tone(earned?740:240);
     start.textContent='再玩一局';lock(false);
   }
   timer=setTimeout(()=>show(0),animate?610+(width-1)*115:90);
@@ -182,9 +184,16 @@ export function mount(root,id,game,onBack){
    select.value=String(mode);
    select.onchange=()=>{mode=Number(select.value);put('mode',mode);init()};
  }
- find('.sound').onclick=()=>{sound=!sound;showSound();tone(550)};
- reset.onclick=()=>{if(!moving)init(true)};
+ find('.sound').onclick=()=>{
+   sound=!sound;
+   try{
+     if(fx){fx.set(sound);if(sound)fx.play(id===7?'lightning':'click')}
+     else tone(550);
+   }catch{sound=false;status.textContent='当前浏览器不支持音效'}
+   showSound();
+ };
+ reset.onclick=()=>{if(!moving){fx?.play("click");init(true)}};
  find('.exit').onclick=onBack;
  init();
- return ()=>{stopped=true;clearTimeout(timer);audio?.close().catch(()=>{})};
+ return ()=>{stopped=true;clearTimeout(timer);fx?.close();audio?.close().catch(()=>{})};
 }

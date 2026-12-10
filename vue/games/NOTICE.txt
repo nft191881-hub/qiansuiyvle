@@ -71,3 +71,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Local sound credits (MIT licenses reproduced above)
+audio/*.mp3 — zainurrifaim/gate-of-olympus, media/audio, commit 1510f94ea72e7a69fad812b36a8c22b7a23440f7.
+Tiger cue synthesis in sounds.js — adapted from zappazero8019/SimuladorDeTigrinho js/audio.js, commit 0e4fc1221bec623c91fa7b33f62088a95d59de35.
+These are not the commercial PG Soft or Pragmatic Play game soundtracks.

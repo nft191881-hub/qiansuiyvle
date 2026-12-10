@@ -44,6 +44,9 @@ class GameController
             }
         }
 
+        if (!empty($_GET['official'])) $where[] = 'g.demo_url IS NOT NULL';
+        if (!empty($_GET['local'])) $where[] = 'g.is_featured = 1';
+
         // Tìm kiếm
         $q = trim((string)($_GET['q'] ?? ''));
         if ($q !== '') {

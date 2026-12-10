@@ -14,14 +14,14 @@ foreach($serviceCategories as $i=>$cat): ?>
 <section class="showcase" aria-label="精选推荐">
 <?php foreach([['pg-mahjong-2','麻将胡了 2','五列麻将 · 金牌百搭','74'],['pg-tiger','虎虎生财','经典三列 · 五条连线','126'],['pg-neko','招财猫','福猫百搭 · 连续消除','89']] as $i=>[$slug,$name,$sub,$id]): ?>
 <article class="promo-slide p<?=$i?>" <?=$i?'hidden':''?>>
-<div class="promo-copy"><small>精选试玩　/　0<?=$i+1?></small><h1><?=$name?></h1><p><?=$sub?></p><a href="#<?=$slug?>" class="btn-gold">开始试玩 <span>▶</span></a></div>
+<div class="promo-copy"><small>精选试玩　/　0<?=$i+1?></small><h1><?=$name?></h1><p><?=$sub?></p><a href="/games/<?=$slug?>" class="btn-gold">选择试玩 <span>▶</span></a></div>
 <img class="art" src="/vue/covers/pgsoft_<?=$id?>.jpg" alt="" <?=$i?'loading="lazy"':'fetchpriority="high"'?>></article>
 <?php endforeach ?>
 <div class="dots"><?php foreach([1,2,3] as $i): ?><button aria-label="第<?=$i?>张" aria-pressed="<?=$i===1?'true':'false'?>"></button><?php endforeach ?></div>
 </section>
 <div class="section-head"><h2>厂商大厅</h2><a href="/lobbies">查看全部 →</a></div>
 <div class="studios"><?php foreach($providers as $p): ?><a href="/games?provider=<?=e($p['code'])?>" aria-label="<?=e($p['name'])?>"><?php if($p['code']==='fc'): ?><b>FC</b><?php else: ?><img src="/vue/covers/<?=e($p['code'])?>.png" alt="<?=e($p['name'])?>"><?php endif ?></a><?php endforeach ?></div>
-<div class="section-head"><h2>精选试玩</h2><a href="/games?free=1">全部试玩 →</a></div>
+<div class="section-head"><h2>精选试玩</h2><a href="/games?local=1">本地试玩 →</a></div>
 <?php grid($featured) ?>
-<div class="section-head"><h2>游戏图鉴</h2><a href="/games">查看全部 <?= (int)$stats['games'] ?> 款 →</a></div>
-<?php grid(App\Core\Database::fetchAll('SELECT * FROM games WHERE is_free=0 ORDER BY id LIMIT 9')) ?>
+<div class="section-head"><h2>原厂游戏</h2><a href="/games?official=1">全部官网入口 →</a></div>
+<?php grid(App\Core\Database::fetchAll('SELECT * FROM games WHERE is_featured=0 AND demo_url IS NOT NULL ORDER BY id LIMIT 9')) ?>

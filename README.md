@@ -24,3 +24,7 @@ docker run --rm -p 127.0.0.1:10000:10000 haotian-portal
 curl -fsS http://127.0.0.1:10000/healthz
 curl -fsS 'http://127.0.0.1:10000/games?q=mahjong'
 ```
+
+## 厂商试玩入口
+
+deployment/pg-pages.json 保存已按游戏编号核对的 PG 公开页面编号。官网页面编号与游戏编号不同。Pragmatic Play 的 Gates of Olympus 直接链接至官方演示页。仅链接到厂商网站，由厂商处理地区、年龄、会话和音频，未复用任何第三方令牌。Chicky Royale 暂无已确认的可用页面。经典六款是本站开源合集。原有本地试玩入口保留，音效的上游许可见 vue/games/NOTICE.txt。
