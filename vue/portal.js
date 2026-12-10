@@ -22,7 +22,7 @@ if(pending){
  }
  one('[data-cancel]').onclick=()=>{
   stopWait();
-  one('[data-copy-info]').textContent='已停止等待。可重新打开官网，或复制链接到 Safari。';
+  one('[data-copy-info]').textContent='已停止等待。可重新打开页面，或复制链接到 Safari。';
  };
  one('.local-play')?.addEventListener('click',stopWait);
  addEventListener('pageshow',resetWait);
@@ -35,7 +35,7 @@ if(pending){
    clearTimeout(slow);
    pending.hidden=false;
    status.textContent='正在打开 '+link.hostname+'…';
-   slow=setTimeout(()=>status.textContent='官网还没打开。可停止等待后重试。',6000);
+   slow=setTimeout(()=>status.textContent='页面还没打开。可停止等待后重试。',6000);
   });
  }
 }
@@ -98,8 +98,9 @@ if(slides.length){
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!document.hidden&&!dialog.open&&!box.matches(':hover,:focus-within'))show(current+1)},6500);
 }
 
-one('[data-copy-url]')?.addEventListener('click',async()=>{
+for(const button of list('[data-copy-url],[data-copy-trial]'))button.addEventListener('click',async()=>{
  const field=one('.manual-url'),info=one('[data-copy-info]');
+ field.value=one(button.hasAttribute('data-copy-trial')?'.trial':'.publisher').href;
  try{
   await navigator.clipboard.writeText(field.value);
   field.hidden=true;

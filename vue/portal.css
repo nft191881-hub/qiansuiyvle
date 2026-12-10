@@ -38,3 +38,8 @@ dialog.arcade{border:none;padding:0;border-radius:15px;color:white;margin:auto}b
 .detail .play-options .publisher{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#ffffff0e;color:#f9d886;margin-top:10px}
 .detail .play-options .local-play{width:100%;justify-content:center;margin:6px 0}
 .detail .audio-help:empty{display:none}
+
+.trial-links{display:flex;flex-wrap:wrap;gap:6px}
+.trial-links .trial,.trial-links button{font-size:14px;padding:10px;min-height:46px;justify-content:center;flex:1 0 auto}
+.trial-links button{background:#ffffff0e;color:#ffdc89;border:1px solid #ffdc8955;border-radius:10px}
+.trial-links~.local-play{color:#ffdc89;background:#ffffff12}
