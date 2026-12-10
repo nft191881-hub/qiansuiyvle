@@ -1,4 +1,4 @@
-import {mount as run} from './mahjong.js?v=wood1';
+import {mount as run} from './mahjong.js?v=wood2';
 import {icon as standard} from './mahjong-art.js?v=jade1';
 
 // Positions in the locally illustrated 1448 x 1086 atlas, independent of screen size.
@@ -45,7 +45,11 @@ function bar(s){
   </div>`;
 }
 function layout(button){
-  return `<div class="w-top">${coinDecor}
+  return `<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+    <filter id="ways-ink" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1 -1 -1 0 2.44"/>
+    </filter>
+    </defs></svg><div class="w-top">${coinDecor}
     <div class="w-padded"><span class="m-mode"></span></div>
     <button data-act="back" aria-label="返回大厅">${svg('home')}首页</button>
     </div>
@@ -67,6 +71,7 @@ function update(q,s,busy,fast,practice){
   q('minus').disabled=busy||!!s.left||cents(s)===totals[0];
   q('plus').disabled=busy||!!s.left||cents(s)===totals.at(-1);
   q('setting').disabled=busy||!!s.left;
+  q('earned').parentElement.disabled=busy;
   q('fast').innerHTML=svg(fast?'turbo':'fast');
 }
 function choose(s,n){
