@@ -13,6 +13,10 @@ function leave(){
  history.replaceState(null,'',location.pathname+location.search);
  openGame();
 }
+function returnHome(){
+ leave();
+ if(location.pathname!=='/')location.replace('/');
+}
 async function openGame(){
  const slug=location.hash.slice(1);
  if(active===slug)return;
@@ -22,13 +26,13 @@ async function openGame(){
  const [n,title]=games[slug];
  save('recent',[slug,...read('recent').filter(s=>s!==slug)]);
  dialog.innerHTML='<button type="button">返回大厅</button><p>正在打开试玩…</p>';
- dialog.querySelector('button').onclick=leave;
+ dialog.querySelector('button').onclick=returnHome;
  dialog.showModal();
  try{
   const mod=await(n===9?import('./games/ways.js?v=wood2'):n===10?import('./games/mahjong.js?v=wood2'):import('./games/arcade.js?v=festival1'));
   if(slug!==active)return;
-  unmount=mod.mount(dialog,n,[title,'电子','','',slug.startsWith('pg')?'PG':'PP',slug],leave);
- }catch(e){console.error(e);dialog.innerHTML='<p>暂时无法打开游戏</p><button>返回大厅</button>';dialog.querySelector('button').onclick=leave}
+  unmount=mod.mount(dialog,n,[title,'电子','','',slug.startsWith('pg')?'PG':'PP',slug],returnHome);
+ }catch(e){console.error(e);dialog.innerHTML='<p>暂时无法打开游戏</p><button>返回大厅</button>';dialog.querySelector('button').onclick=returnHome}
 }
 dialog.addEventListener('cancel',e=>{e.preventDefault();leave()});
 addEventListener('hashchange',openGame);openGame();
