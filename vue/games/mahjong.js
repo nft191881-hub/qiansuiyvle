@@ -2,7 +2,7 @@ import {createRng} from './pg/rng.js';
 import {rules, factors, spin} from './mahjong-engine.js?v=jade1';
 import {face, icon} from './mahjong-art.js?v=jade1';
 
-const fmt=n=>n.toLocaleString('zh-CN');
+const whole=n=>n.toLocaleString('zh-CN');
 const button=(key,label,svg)=>`<button class="m-${key}" data-act="${key}" aria-label="${label}" title="${label}">${icon(svg||key)}</button>`;
 const starter = {
   9:['發 八萬 五筒 二索','中 金五索 二筒 發','二索 白 胡 五筒','五筒 中 金發 二筒','白 八萬 五索 中'],
@@ -12,12 +12,14 @@ function initial(id){
   return starter[id].map((row,c)=>row.split(' ').map(s=>({name:s.replace('金',''),gold:c>0&&c<4&&s.startsWith('金')})));
 }
 
-export function mount(root,id,game,onBack) {
+export function mount(root,id,game,onBack,theme) {
+  const fmt=theme?.fmt||whole;
+  const draw=theme?.face||face;
   const spec=rules[id], second=id===10, ways=second?2000:1024;
   const rng=createRng(), key='ht-arcade-'+game[5]+'-0';
   const read=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}};
   const save=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
-  const empty=()=>({round:0,total:0,points:0,left:0,bonusTotal:0,scale:1,board:initial(id),history:[]});
+  const empty=()=>({round:0,total:0,points:0,left:0,bonusTotal:0,scale:1,...(theme?{unit:1}:{}),board:theme?theme.initial():initial(id),history:[]});
   let state=empty();
   const old=read(key+'-jade')||read(key);
   const valid=n=>Number.isSafeInteger(n)&&n>=0;
@@ -29,6 +31,13 @@ export function mount(root,id,game,onBack) {
         [old.left,old.bonusTotal,old.scale].every(valid)&&old.scale>=1&&old.scale<=10&&
         Array.isArray(old.history)&&old.history.every(h=>[h.round,h.points,h.chains].every(valid))) state=old;
   }
+  if(theme&&old&&![1,3,10,30].includes(old.unit)){
+    // Previous scores were stored as whole points.
+    state.unit=1;
+    for(const k of ['total','points','bonusTotal'])state[k]*=100;
+    state.history.forEach(h=>h.points*=100);
+    if(!state.round)state.board=theme.initial();
+  }
   let savedSession=null, busy=false, auto=0, alive=true, muted=true, sound, timer, release;
   let fast=read('ht-jade-fast')===true, currentLevel=0;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,8 +46,9 @@ export function mount(root,id,game,onBack) {
   const persist=()=>{if(!savedSession) save(key+'-jade',state)};
   const query=sel=>root.querySelector('.m-'+sel);
   root.classList.add('mj-stage');
+  if(theme)root.classList.add('mj-wood');
   root.innerHTML=`<div class="m-container"><div class="m-shell${second?' m-second':''}">
-    <div class="m-game">
+    <div class="m-game">${theme?theme.layout(button):`
       <div class="m-banner" role="group" aria-label="${game[0]}">
        ${button('back','返回大厅')}${button('menu','玩法与记录')}
       </div>
@@ -50,19 +60,38 @@ export function mount(root,id,game,onBack) {
       </div>
       <div class="m-controls">${button('fast','极速旋转')}${button('minus','降低积分倍数')}${button('spin','旋转')}${button('plus','提高积分倍数')}${button('auto','自动旋转')}</div>
       <div class="m-foot">${button('sound','开启音效','mute')}<span>浩天 · 非官方试玩 · 仅虚拟积分</span><span class="m-mode"></span></div>
-    </div>
+    `} </div>
     <div class="m-shade" hidden><section class="m-panel" role="dialog" aria-modal="true" aria-label="游戏选项"></section></div>
   </div></div>`;
   const shell=query('shell'), board=query('felt'), fx=query('fx'), panel=query('panel'), shade=query('shade');
-  const status=s=>query('status').textContent=s;
-  const showScore=n=>query('earned').textContent=fmt(n);
+  const status=s=>{
+    const label=query('status');
+    label.textContent=s;
+    label.classList.toggle('w-news',!!theme&&s===tips[0]);
+  };
+  const tips=['赢得高达10倍奖金倍数！','3个或更多胡奖励12次或更多免费旋转','金色麻将连消后变为百搭'];
+  const idle=theme?tips[0]:'集齐 3 个「胡」开启 '+spec.free+' 次免费旋转';
+  let tipIndex=0;
+  const ticker=theme?setInterval(()=>{
+    if(busy||state.left||!shade.hidden||document.hidden)return;
+    const label=query('status');
+    if(tips.includes(label.textContent)){
+      label.textContent=tips[++tipIndex%tips.length];
+      label.classList.add('w-news');
+      if(!reduce)label.animate([{transform:'translateX(95%)'},{transform:'translateX(0)'}],{duration:750,easing:'ease-out'});
+    }
+  },4200):null;
+  const showScore=n=>{
+    query('earned').textContent=theme&&!n?'':fmt(n);
+    if(theme)query('earned').parentElement.classList.toggle('w-result',n>0);
+  };
   function paint(cols){
-    board.innerHTML=cols.map(reel=>`<div class="m-reel"><div class="m-band">${reel.map(face).join('')}</div></div>`).join('');
+    board.innerHTML=cols.map(reel=>`<div class="m-reel"><div class="m-band">${reel.map(draw).join('')}</div></div>`).join('');
   }
   function ladder(bonus,level){
     currentLevel=level;
     shell.classList.toggle('m-bonus',bonus);
-    query('ladder').innerHTML=factors(bonus).map((x,i)=>`<b class="${i===level?'m-lit':''}">×${x}</b>`).join('');
+    query('ladder').innerHTML=factors(bonus).map((x,i)=>`<b class="${i===level?'m-lit':''}">${theme?'x':'×'}${x}</b>`).join('');
   }
   function update(){
     query('balance').textContent=savedSession?'练习积分':'累计积分';
@@ -82,13 +111,18 @@ export function mount(root,id,game,onBack) {
     query('spin').title=query('spin').getAttribute('aria-label');
     query('auto').title=query('auto').getAttribute('aria-label');
     query('fast').setAttribute('aria-pressed',String(fast));
+    if(theme){
+      theme.update(query,state,busy||!!auto,fast,!!savedSession);
+      if(!auto)query('auto').innerHTML=theme.auto;
+      return;
+    }
     query('sound').innerHTML=icon(muted?'mute':'sound');
     query('sound').setAttribute('aria-label',muted?'开启音效':'关闭音效');
     query('sound').title=muted?'开启音效':'关闭音效';
   }
   function restore(){
     paint(state.board);update();showScore(state.points);ladder(state.left>0,0);
-    status(state.left?'免费旋转 · 剩余 '+state.left+' 次':state.round?'上局获得 '+fmt(state.points)+' 积分':'集齐 3 个「胡」开启 '+spec.free+' 次免费旋转');
+    status(state.left?'免费旋转 · 剩余 '+state.left+' 次':state.round?'上局获得 '+fmt(state.points)+' 积分':idle);
   }
   function chime(notes,seconds=.16,type='sine'){
     if(muted||!sound||document.hidden) return;
@@ -205,13 +239,30 @@ export function mount(root,id,game,onBack) {
   }
   function pop(title,body,special=false){
     query('game').inert=true;
+    delete panel.dataset.view;
     panel.classList.toggle('m-prize',special);
     panel.innerHTML=button('close','关闭')+`<h3>${title}</h3>${body}`;
     panel.setAttribute('aria-label',title);
     shade.hidden=false;panel.scrollTop=0;
     (panel.querySelector('.m-primary')||panel.querySelector('.m-close')).focus({preventScroll:true});
   }
-  function menu(){
+  function menu(kind){
+    if(theme&&kind==='scores'){
+      const rows=Object.entries(spec.scores).map(([name,v])=>
+        `<tr><td><div class="w-sample">${draw({name})}</div>${name}</td>${v.map(n=>'<td>'+fmt(n*theme.cents(state))+'</td>').join('')}</tr>`).join('');
+      pop('计分表',`<p>下表为当前设置下的单路积分，再乘以路数和连消倍率。</p>
+        <table><thead><tr><th>牌面</th><th>3 列</th><th>4 列</th><th>5 列</th></tr></thead><tbody>${rows}</tbody></table>
+        <button class="m-primary" data-act="menu">返回菜单</button>`);
+      return;
+    }
+    if(theme&&kind==='rules'){
+      pop('游戏规则',`<p>从最左列开始，相同牌连续出现至少 3 列得分。把每列的相同牌张数相乘就是路数，每种牌只计算最长组合。上下边缘露出的牌不参与计分。</p>
+      <p>本局得分按单路积分 × 路数 × 连消倍率累加。每局从 ×1 开始，逐次升至 ×2、×3、×5。第二至第四列的金牌参与得分后变成元宝百搭，能替代所有普通牌。</p>
+      <p>集齐 3 个胡字可得 12 次免费旋转，每多一个加 2 次，期间可再次触发。免费旋转的倍率为 ×2、×4、×6、×10。</p>
+      <p>点击右侧数值调整积分。自动旋转中点击中央停止按钮结束连转，切到后台会自动停止连转。浩天自制试玩使用独立随机模型，积分仅在当前标签页有效，不扣费、不可兑换。</p>
+      <button class="m-primary" data-act="menu">返回菜单</button>`);
+      return;
+    }
     const scores=Object.entries(spec.scores).map(([s,v])=>
       `<tr><td>${s}</td>${v.map(n=>'<td>'+n+'</td>').join('')}</tr>`).join('');
     pop(game[0]+' · '+ways+' 路',`
@@ -248,7 +299,8 @@ export function mount(root,id,game,onBack) {
     try{
       do{
         const bonus=state.left>0;
-        const result=spin(id,bonus,state.scale,rng);
+        const scale=theme?theme.cents(state):state.scale;
+        const result=spin(id,bonus,scale,rng);
         const chains=result.frames.length-1;
         update();ladder(bonus,0);showScore(0);
         status(bonus?'免费旋转 · 剩余 '+state.left+' 次':'金色麻将连消后变为百搭');
@@ -276,8 +328,8 @@ export function mount(root,id,game,onBack) {
         auto=Math.max(0,auto-1);
         if(result.extra||bonus&&!state.left)auto=0;
         update();
-        status(chains?chains+' 连消 · 获得 '+fmt(result.total)+' 积分':bonus?'免费旋转累计 '+fmt(state.bonusTotal)+' 分':'集齐 3 个「胡」开启 '+spec.free+' 次免费旋转');
-        if(result.total>=100*state.scale){
+        status(chains?chains+' 连消 · 获得 '+fmt(result.total)+' 积分':bonus?'免费旋转累计 '+fmt(state.bonusTotal)+' 分':idle);
+        if(result.total>=100*scale){
           burst(board,true);chime([659,784,988,1319,1568],.38);
         }
         if(result.extra){
@@ -288,8 +340,8 @@ export function mount(root,id,game,onBack) {
         }else if(bonus&&!state.left){
           ladder(false,0);
           prize('免费旋转结束',fmt(state.bonusTotal),'共获得虚拟积分'+(savedSession?' · 练习分单独计算':''),'close',savedSession?'退出练习':'继续游戏');
-        }else if(!auto&&result.total>=400*state.scale){
-          prize(result.total>=1000*state.scale?'超级大奖':'大奖','+'+fmt(result.total),chains+' 连消 · 本局虚拟积分','close','收下积分');
+        }else if(!auto&&result.total>=400*scale){
+          prize(result.total>=1000*scale?'超级大奖':'大奖','+'+fmt(result.total),chains+' 连消 · 本局虚拟积分','close','收下积分');
         }
         if(auto) await delay(700);
       }while(auto&&alive&&!document.hidden);
@@ -298,20 +350,36 @@ export function mount(root,id,game,onBack) {
       if(alive)update();
     }
   }
+  let sheetHandler;
+  function sheets(){
+    sheetHandler=theme.sheets({panel,pop,state,muted,practice:!!savedSession,run:n=>{auto=n},close,persist,update,play});
+    return sheetHandler;
+  }
   function action(e){
+    if(theme&&e.target===shade){dismiss();return}
     const btn=e.target.closest('button[data-act]');
     if(!btn||btn.disabled||!alive)return;
     const k=btn.dataset.act;
     if(k==='back')return onBack();
-    if(k==='sound')return toggleSound();
+    if(k==='sound'){
+      toggleSound();
+      if(theme)sheets()('menu');
+      return;
+    }
     if(k==='fast'){fast=!fast;save('ht-jade-fast',fast);update();return}
     if((k==='spin'||k==='auto')&&auto){auto=0;update();return}
     if(busy)return;
+    if(theme){
+      if(['menu','setting','auto'].includes(k))sheets();
+      if(sheetHandler?.(k,btn))return;
+      if(k==='rules'||k==='scores'){menu(k);return}
+    }
     switch(k){
       case 'spin':play();break;
       case 'minus':case 'plus':
         if(state.left)return;
-        state.scale=Math.min(10,Math.max(1,state.scale+(k==='plus'?1:-1)));
+        if(theme)theme.step(state,k==='plus'?1:-1);
+        else state.scale=Math.min(10,Math.max(1,state.scale+(k==='plus'?1:-1)));
         chime([k==='plus'?784:523]);update();persist();break;
       case 'auto':
         pop('自动旋转',`<p>可随时点击中央停止按钮，切到后台后停止连转。</p><div class="m-options">${(state.left?[state.left]:[5,10,20]).map(n=>`<button data-act="run" data-count="${n}">${n} 次</button>`).join('')}</div>`);break;
@@ -344,6 +412,6 @@ export function mount(root,id,game,onBack) {
     root.removeEventListener('cancel',escape,true);
     root.removeEventListener('click',action);
     document.removeEventListener('visibilitychange',visibility);
-    root.classList.remove('mj-stage');
+    clearInterval(ticker);root.classList.remove('mj-stage','mj-wood');
   };
 }
