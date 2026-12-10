@@ -69,3 +69,18 @@ if(slides.length){
  box.addEventListener('touchend',ev=>{let dx=ev.changedTouches[0].clientX-start;if(Math.abs(dx)>55)show(current+(dx<0?1:-1))},{passive:true});
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!document.hidden&&!dialog.open&&!box.matches(':hover,:focus-within'))show(current+1)},6500);
 }
+
+one('[data-copy-url]')?.addEventListener('click',async()=>{
+ const field=one('.manual-url'),info=one('[data-copy-info]');
+ try{
+  await navigator.clipboard.writeText(field.value);
+  field.hidden=true;
+  info.textContent='链接已复制，请粘贴到 Safari 或 Chrome 地址栏打开。';
+ }catch{
+  field.hidden=false;
+  field.focus();
+  field.select();
+  field.setSelectionRange(0,field.value.length);
+  info.textContent='请长按下方链接复制，再粘贴到浏览器地址栏打开。';
+ }
+});

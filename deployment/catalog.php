@@ -33,6 +33,6 @@ VipService::seed();
 foreach([
  ['play','如何进入试玩','选择「官网入口」后点开游戏，前往厂商页面，按提示选择试玩。原版音乐由厂商播放器控制。选择「本地试玩」可直接体验虚拟积分玩法。'],
  ['devices','在手机上继续游戏','收藏和最近玩过的游戏保存在当前浏览器。使用同一设备和网址打开「我的」即可查看。'],
- ['library','关于游戏资料库','官网入口会在新页面打开，能否试玩取决于厂商的地区和年龄要求。本站合集使用开源玩法，与厂商游戏独立。']
+ ['library','关于游戏资料库','官网入口会在当前页面打开，能否试玩取决于厂商的地区和年龄要求。本站合集使用开源玩法，与厂商游戏独立。']
 ] as [$slug,$title,$body]) DB::insert('news_posts', ['slug'=>$slug,'title'=>$title,'excerpt'=>$body,'content'=>$body]);
 echo 'Casino Portal ready: '.DB::fetchColumn('SELECT COUNT(*) FROM games').' entries'.PHP_EOL;
