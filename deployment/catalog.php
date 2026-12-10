@@ -19,7 +19,7 @@ function addTitle($studio,$id,$name,$slug,$icon,$gameId,$en,$sort){
     $page=$pages[$id]??null;
     $url=is_int($page) ? "https://www.pgsoft.com/en/games/{$page}/" : null;
     if($slug==='pp-olympus') $url='https://www.pragmaticplay.com/en/games/gates-of-olympus/';
-    DB::insert('games',['demo_url'=>$url,'provider_id'=>$studio,'provider_game_id'=>(string)$id,'name'=>$name,'slug'=>$slug,'icon'=>$icon,'is_free'=>(int)($gameId!==null||$url!==null),'is_demo'=>(int)($gameId!==null||$url!==null),'is_featured'=>(int)($gameId!==null),'is_hot'=>in_array($id,[65,74,89,126])?1:0,'sort_order'=>$sort,'description'=>$en,'game_config'=>json_encode(['preview'=>$gameId])]);
+    DB::insert('games',['demo_url'=>$url,'provider_id'=>$studio,'provider_game_id'=>(string)$id,'name'=>$name,'slug'=>$slug,'icon'=>$icon,'is_free'=>(int)($gameId!==null),'is_demo'=>(int)($gameId!==null),'is_featured'=>(int)($gameId!==null),'is_hot'=>in_array($id,[65,74,89,126])?1:0,'sort_order'=>$sort,'description'=>$en,'game_config'=>json_encode(['preview'=>$gameId])]);
 }
 $games=json_decode(file_get_contents(BASE_PATH.'/storage/pgsoft_names.json'),true,512,JSON_THROW_ON_ERROR);
 foreach($games as $id=>$en){
@@ -31,8 +31,8 @@ addTitle($ids['pragmatic-play'],'olympus','奥林匹斯之门','pp-olympus','/vu
 addTitle($ids['pragmatic-play'],'classics','经典六款','pp-classics','/vue/images/arcade.webp',8,'Classic Collection',992);
 VipService::seed();
 foreach([
- ['play','如何进入试玩','选择「官网入口」后点开游戏，前往厂商页面，按提示选择试玩。原版音乐由厂商播放器控制。选择「本地试玩」可直接体验虚拟积分玩法。'],
+ ['play','如何进入试玩','在游戏库选择「站内试玩」，点开游戏后按「开始站内试玩」。本站使用虚拟积分，玩法和声音由本站提供。'],
  ['devices','在手机上继续游戏','收藏和最近玩过的游戏保存在当前浏览器。使用同一设备和网址打开「我的」即可查看。'],
- ['library','关于游戏资料库','官网入口会在当前页面打开，能否试玩取决于厂商的地区和年龄要求。本站合集使用开源玩法，与厂商游戏独立。']
+ ['library','关于游戏资料库','官网资料链接用于查看游戏介绍，可能没有试玩按钮。本站合集使用开源玩法，与厂商游戏独立。']
 ] as [$slug,$title,$body]) DB::insert('news_posts', ['slug'=>$slug,'title'=>$title,'excerpt'=>$body,'content'=>$body]);
 echo 'Casino Portal ready: '.DB::fetchColumn('SELECT COUNT(*) FROM games').' entries'.PHP_EOL;
