@@ -17,6 +17,9 @@ if(preg_match('~^/vue/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]+\.(?:js|css|jpg|png|svg
     header('Cache-Control: public, max-age=600');
     return false;
 }
+if(preg_match('~^/admin(?:/[a-z-]+)?$~D',$path)){
+    $_GET=[]; require __DIR__.'/admin.php';exit;
+}
 if(!preg_match('~^/(?:games(?:/[a-z0-9-]+)?|lobbies|news(?:/[a-z0-9-]+)?|vip|services|me|healthz|search)?$~D',$path)) abort();
 foreach($_GET as $key=>$v) if(!is_string($v)||strlen($v)>240||!preg_match('/^[a-z]+$/D',$key)) abort(400);
 if(isset($_GET['page'])) $_GET['page']=max(1,min(500,(int)$_GET['page']));
@@ -41,6 +44,7 @@ $router->dispatch('GET',$path);
 // The upstream helper loads the unmodified admin / client views in a full install.
 // This public guest front controller uses localized versions of the client views.
 function view(string $template,array $data=[],?string $layout='layouts/main'):void{
+    if(str_starts_with($template,'admin/')){showPanel($template,$data);return;}
     $path=explode('?',$_SERVER['REQUEST_URI'],2)[0];
     extract($data,EXTR_SKIP);
     ob_start();
