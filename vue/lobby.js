@@ -1,2 +1,2 @@
 // The existing static hostname and the PHP preview use the same game client.
-import('./portal.js?v=trial8');
+import('./portal.js?v=embed9');

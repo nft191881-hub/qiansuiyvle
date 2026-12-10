@@ -98,9 +98,9 @@ if(slides.length){
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!document.hidden&&!dialog.open&&!box.matches(':hover,:focus-within'))show(current+1)},6500);
 }
 
-for(const button of list('[data-copy-url],[data-copy-trial]'))button.addEventListener('click',async()=>{
+one('[data-copy-url]')?.addEventListener('click',async()=>{
  const field=one('.manual-url'),info=one('[data-copy-info]');
- field.value=one(button.hasAttribute('data-copy-trial')?'.trial':'.publisher').href;
+
  try{
   await navigator.clipboard.writeText(field.value);
   field.hidden=true;
@@ -113,3 +113,42 @@ for(const button of list('[data-copy-url],[data-copy-trial]'))button.addEventLis
   info.textContent='请长按下方链接复制，再粘贴到浏览器地址栏打开。';
  }
 });
+
+const player=one('.trial-player');
+if(player){
+ const launch=one('[data-trial]'),status=player.querySelector('[role=status]');
+ let request;
+ function closeTrial(){
+  request?.abort();
+  player.querySelector('iframe')?.remove();
+  if(player.open)player.close();
+ }
+ player.querySelector('button').onclick=closeTrial;
+ player.oncancel=e=>{e.preventDefault();closeTrial()};
+ addEventListener('pagehide',closeTrial);
+ launch.onclick=async()=>{
+  if(player.open)return;
+  const slug=launch.dataset.trial;
+  player.showModal();
+  status.textContent='正在连接 Slots Launch…';
+  const controller=request=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),12000);
+  try{
+   const res=await fetch('/trial/'+slug,{headers:{'X-Trial':'launch'},cache:'no-store',signal:controller.signal});
+   if(!res.ok)throw Error();
+   const {url}=await res.json();
+   if(controller.signal.aborted||!player.open)return;
+   const frame=document.createElement('iframe');
+   frame.title=player.getAttribute('aria-label');
+   frame.referrerPolicy='origin';
+   frame.allow='autoplay; fullscreen';
+   frame.sandbox='allow-scripts allow-same-origin';
+   frame.src=url;
+   status.textContent='';
+   player.append(frame);
+   save('recent',[slug,...read('recent').filter(s=>s!==slug)]);
+  }catch{
+   if(player.open&&controller===request)status.textContent='未能取得试玩地址，请关闭后重试。';
+  }finally{clearTimeout(timer)}
+ };
+}

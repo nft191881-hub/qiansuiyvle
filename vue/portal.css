@@ -39,7 +39,12 @@ dialog.arcade{border:none;padding:0;border-radius:15px;color:white;margin:auto}b
 .detail .play-options .local-play{width:100%;justify-content:center;margin:6px 0}
 .detail .audio-help:empty{display:none}
 
-.trial-links{display:flex;flex-wrap:wrap;gap:6px}
-.trial-links .trial,.trial-links button{font-size:14px;padding:10px;min-height:46px;justify-content:center;flex:1 0 auto}
-.trial-links button{background:#ffffff0e;color:#ffdc89;border:1px solid #ffdc8955;border-radius:10px}
-.trial-links~.local-play{color:#ffdc89;background:#ffffff12}
+.play-options .trial{width:100%;justify-content:center;min-height:46px;cursor:pointer}
+.trial~.local-play{color:#ffdc89;background:#ffffff12}
+.trial-player{position:fixed;inset:0;margin:auto;width:min(100%,620px);height:100vh;height:100dvh;max-height:none;max-width:100%;padding:0;border:0;background:#0c0a14;color:white}
+.trial-player[open]{display:flex;flex-direction:column}
+.trial-player::backdrop{background:#000}
+.trial-player header{display:flex;align-items:center;justify-content:space-between;padding:max(6px,env(safe-area-inset-top)) 14px 6px}
+.trial-player button{background:#272334;color:#ffdc89;min-height:44px;border:none;border-radius:10px;padding:0 16px}
+.trial-player iframe{width:100%;border:0;flex:1;min-height:0;margin-bottom:env(safe-area-inset-bottom)}
+.trial-player [role=status]:not(:empty){padding:10px 14px}

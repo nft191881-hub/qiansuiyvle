@@ -2,20 +2,24 @@
 <section class="panel-card detail">
 <img src="<?=e($game['icon'])?>" alt="<?=e($game['name'])?>">
 <?php $local=json_decode($game['game_config']??'{}',true)['preview']??null;
-$trial=['pg-mahjong'=>'mahjong-ways','pg-mahjong-2'=>'mahjong-ways-2'][$game['slug']]??null;
+$trial=isset(TRIAL_IDS[$game['slug']]);
 $url=$game['demo_url']??'';
 $publisher=preg_match('~^https://www\.pgsoft\.com/en/games/[1-9][0-9]*/$~D',$url)||$url==='https://www.pragmaticplay.com/en/games/gates-of-olympus/'; ?>
 <div class="play-options"><small><?= $game['slug']==='pp-classics'?'本站合集':e($game['provider_name']) ?></small>
 <h1><?=e($game['name'])?></h1>
 <?php if($game['name']!==$game['description']): ?><p><?=e($game['description'])?></p><?php endif ?>
 <?php if($trial): ?>
-<div class="trial-links">
-<a class="btn-gold trial" data-provider-page="<?=e($game['slug'])?>" href="https://slotslaunch.com/pocket-games-soft/<?=$trial?>" rel="external noreferrer">Slots Launch 免费试玩 ↗</a>
-<button type="button" data-copy-trial>复制链接</button>
-</div>
-<p class="audio-help">前往第三方页面后选择 Free Play（免费试玩）。</p>
+<?php if(trialsReady()): ?>
+<button type="button" class="btn-gold trial" data-trial="<?=e($game['slug'])?>">Slots Launch 站内试玩 ▶</button>
+<dialog class="trial-player" aria-label="<?=e($game['name'])?>试玩">
+<header><strong><?=e($game['name'])?></strong><button type="button">关闭试玩 ×</button></header>
+<div role="status"></div>
+</dialog>
+<?php else: ?>
+<p class="audio-help">Slots Launch 暂未开通，当前可玩本站版。</p>
 <?php endif ?>
-<?php if($local): ?><a class="btn-gold local-play" href="#<?=e($game['slug'])?>">开始站内试玩 ▶</a><?php endif ?>
+<?php endif ?>
+<?php if($local): ?><a class="btn-gold local-play" href="#<?=e($game['slug'])?>"><?= $trial?"本站版试玩":"开始站内试玩" ?> ▶</a><?php endif ?>
 <?php if($publisher): ?>
 <p class="audio-help"><?= $local?'本站独立版本，使用虚拟积分。':'仅提供游戏资料。' ?><?= !$trial && $game['provider_code']==='pgsoft'?'PG 原版试玩暂未接入。':'' ?></p>
 <a class="publisher" data-provider-page="<?=e($game['slug'])?>" href="<?=e($url)?>" rel="external">查看<?= $game['slug']==='pp-olympus'?' PP ':' PG '?>官网介绍 ↗</a>

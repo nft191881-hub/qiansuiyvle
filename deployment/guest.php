@@ -5,13 +5,16 @@ $uri=$_SERVER['REQUEST_URI']??'/';
 $path=explode('?',$uri,2)[0];
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+require_once __DIR__.'/trials.php';
+$frames=in_array($path,['/games/pg-mahjong','/games/pg-mahjong-2'],true) && trialsReady() ? 'frame-src https://slotslaunch.com;' : "frame-src 'none';";
+header("Content-Security-Policy: $frames default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
 function abort(int $code=404,string $message=''):never {
     http_response_code($code);
     echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><p>此页面暂不可用。</p><a href="/">返回浩天娱乐城</a>';
     exit;
 }
 if(!in_array($_SERVER['REQUEST_METHOD'],['HEAD','GET'],true)) abort(405);
+if(str_starts_with($path,'/trial/')) serveTrial(substr($path,7));
 if(preg_match('~^/vue/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]+\.(?:js|css|jpg|png|svg|webp|mp3|txt)$~D',$path)) {
     if(!is_file($_SERVER['DOCUMENT_ROOT'].$path)) abort();
     header('Cache-Control: public, max-age=600');
