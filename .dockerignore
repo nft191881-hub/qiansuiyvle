@@ -1,0 +1,9 @@
+*
+!server/
+!server/**
+!vue/
+!vue/**
+!deployment/
+!deployment/**
+**/.env
+**/*.log
