@@ -20,12 +20,15 @@ const games=[
  ['经典麻将','棋牌','万、筒、条与字牌构成传统麻将的牌面。通过摸牌、出牌和组合刻子、顺子来完成和牌。','jingdian majiang'],
  ['金龙赐福','电子','以东方金龙为主题，金鳞、火焰和祥云贯穿画面，龙珠是这套图案中的特别符号。','jinlong dragon'],
  ['深海捕鱼','捕鱼','穿过蓝色海域，在珊瑚和鱼群之间寻找深海巨鲨。不同鱼群沿各自的路线游过画面。','shenhaibuyu shark'],
- ['经典轮盘','桌游','红黑相间的数字格围绕转盘排列，小球沿着外圈滚动，最后落进其中一格。','jingdian lunpan roulette']
+ ['经典轮盘','桌游','红黑相间的数字格围绕转盘排列，小球沿着外圈滚动，最后落进其中一格。','jingdian lunpan roulette'],
+ ['虎虎生财','电子','三行五线','pg pgsoft fortune tiger huhushengcai 老虎','PG','pg-tiger'],
+ ['奥林匹斯之门','电子','中线挑战','pp pragmaticplay gate gates of olympus zeus 宙斯 奥林匹斯','PP','pp-olympus'],
+ ['经典六款','电子','六种玩法','pp pragmaticplay zplay 幸运九线 十线寻宝 财富25线 星光30线 帝国40线 宝石收集 合集','PP','pp-classics']
 ];
 const nav=[['home','首页'],['heart','收藏'],['clock','最近浏览'],['person','我的']];
-const cats=[['grid','全部'],['cards','棋牌'],['game','电子'],['fish','捕鱼'],['dice','桌游']];
+const cats=[['grid','全部'],['','PG'],['','PP'],['cards','棋牌'],['game','电子'],['fish','捕鱼'],['dice','桌游']];
 const $=s=>document.querySelector(s);
-const read=k=>{try{return JSON.parse(localStorage.getItem('qs-'+k))?.filter(i=>games[i])||[]}catch{return []}};
+const read=k=>{try{return JSON.parse(localStorage.getItem('qs-'+k))?.filter(i=>Number.isInteger(i)&&games[i])||[]}catch{return []}};
 let favorites=read('favorites'),historyList=read('history'),page=0,cat='全部',query='',selected=null;
 const save=()=>{try{localStorage.setItem('qs-favorites',JSON.stringify(favorites));localStorage.setItem('qs-history',JSON.stringify(historyList))}catch{}};
 const navButtons=nav.map(([k,n],i)=>'<button data-page="'+i+'">'+icon(k)+n+'</button>').join('');
@@ -36,7 +39,7 @@ $('#app').innerHTML=`
 <main class="wrap">
 <section class="hero"><div class="copy"><div class="kicker">HAO TIAN CLUB</div><h1>尊享娱乐盛宴</h1><button class="gold" data-explore>${icon('compass')}探索游戏</button></div></section>
 <section class="library" id="library">
-<div class="toolbar"><h2></h2><div class="filters">${cats.map(([k,name])=>'<button data-cat="'+name+'">'+icon(k)+name+'</button>').join('')}</div></div>
+<div class="toolbar"><h2></h2><div class="filters">${cats.map(([k,name])=>'<button data-cat="'+name+'">'+(k?icon(k):'')+name+'</button>').join('')}</div></div>
 <div class="searchBox" hidden>${icon('search')}<input type="search" placeholder="输入游戏名称或分类" maxlength="40" aria-label="搜索游戏名称或分类"><button data-cancel>取消</button></div>
 <div id="results"></div>
 </section>
@@ -62,15 +65,28 @@ function render(){
  <button data-page="1">${icon('heart')}我的收藏<b>${favorites.length} 款</b></button>
  <button data-page="2">${icon('clock')}最近浏览<b>${historyList.length} 款</b></button></div>`;return;
  }
- const ids=(page===1?favorites:page===2?historyList:games.map((_,i)=>i)).filter(i=>
- (cat==='全部'||games[i][1]===cat)&&[games[i][0],games[i][1],games[i][3]].join('').toLowerCase().replaceAll(' ','').includes(query));
+ const ids=(page===1?favorites:page===2?historyList:[6,7,8,0,1,2,3,4,5]).filter(i=>
+ (cat==='全部'||games[i][1]===cat||games[i][4]===cat)&&[games[i][0],games[i][1],games[i][3],games[i][4]].join('').toLowerCase().replaceAll(' ','').includes(query));
  if(!ids.length){
  results.innerHTML='<div class="empty">'+icon(searching?'search':nav[page][0])+'<p>'+(searching?'没有找到匹配的游戏':page===1?'还没有收藏，点击封面上的爱心即可收藏':'浏览过的游戏会出现在这里')+'</p><button class="gold" data-page="0">返回首页</button></div>';return;
  }
- results.innerHTML='<div class="games">'+ids.map(i=>'<article><button class="cover" data-game="'+i+'">'+art(i)+'<span>'+games[i][0]+'</span></button>'+favButton(i)+'</article>').join('')+'</div>';
+ results.innerHTML='<div class="games">'+ids.map(i=>games[i][4]?playCard(i):'<article><button class="cover" data-game="'+i+'">'+art(i)+'<span>'+games[i][0]+'</span></button>'+favButton(i)+'</article>').join('')+'</div>';
+}
+function playCard(i){
+ const [name,,,,brand]=games[i];
+ return `<article class="playCard type-${i}" style="--pos:${[0.3,50,99.7][i-6]}%">
+  <button class="cover" data-game="${i}" aria-label="${brand} 试玩 ${name}">
+   <div class="art"></div><b>${brand}</b>
+   <span>${name}</span><em>▶  试玩</em>
+  </button>${favButton(i)}</article>`;
 }
 const modal=$('dialog');
 function detail(i){
+ if(games[i][4]){
+   history.pushState({fromLobby:true},'', '#'+games[i][5]);
+   openRoute();
+   return;
+ }
  selected=i;
  modal.innerHTML=`<button class="close" data-close aria-label="关闭">${icon('close')}</button><div class="poster">${art(i)}</div><div class="details"><small>${games[i][1]} · 游戏介绍</small><h3 id="detailName">${games[i][0]}</h3><p>${games[i][2]}</p>${favButton(i,true)}</div>`;
  historyList=[i,...historyList.filter(n=>n!==i)];save();
@@ -81,11 +97,11 @@ function go(i,searching=false){
  render();window.scrollTo(0,0);if(searching)$('input').focus();
 }
 $('input').addEventListener('input',e=>{query=e.target.value.toLowerCase().replace(/\s/g,''); render()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&!$('.searchBox').hidden)go(0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!arcade.open&&!modal.open&&!$('.searchBox').hidden)go(0)});
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 modal.addEventListener('close',()=>{selected=null;if(page===2)render()});
 document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
+ const b=e.target.closest('button');if(!b||arcade.contains(b))return;
  const d=b.dataset;
  if('page'in d)go(+d.page);
  else if('search'in d)go(0,true);
@@ -101,4 +117,50 @@ document.addEventListener('click',e=>{
  render()
  }
 });
+
+const arcade=document.createElement('dialog');
+arcade.className='arcade';
+arcade.setAttribute('aria-label','游戏试玩');
+document.body.append(arcade);
+let leaveGame,activeRoute='';
+function returnHome(){
+ if(history.state?.fromLobby)history.back();
+ else {history.replaceState(null,'',location.pathname+location.search);openRoute()}
+}
+function stopGame(){
+ leaveGame?.();
+ leaveGame=null;
+ activeRoute='';
+ if(arcade.open)arcade.close();
+ arcade.replaceChildren();
+ document.title=APP_CONFIG.app.name;
+}
+async function openRoute(){
+ const slug=location.hash.slice(1);
+ if(slug===activeRoute)return;
+ stopGame();
+ const i=games.findIndex(g=>g[5]===slug);
+ if(i<0)return;
+ if(modal.open)modal.close();
+ activeRoute=slug;
+ historyList=[i,...historyList.filter(n=>n!==i)];save();
+ if(page===2)render();
+ document.title=games[i][0]+' · '+APP_CONFIG.app.name;
+ arcade.innerHTML='<button class="gold" id="waitBack">返回大厅</button><p role="status">正在打开试玩…</p>';
+ arcade.querySelector('button').onclick=returnHome;
+ arcade.showModal();
+ try{
+  const {mount}=await import('./games/arcade.js');
+  if(activeRoute!==slug)return;
+  leaveGame=mount(arcade,i,games[i],returnHome);
+ }catch(err){
+  console.error(err);
+  if(activeRoute!==slug)return;
+  arcade.innerHTML='<p>暂时无法载入游戏，请刷新重试。</p><button class="gold">返回大厅</button>';
+  arcade.querySelector('button').onclick=returnHome;
+ }
+}
+arcade.addEventListener('cancel',e=>{e.preventDefault();returnHome()});
+window.addEventListener('hashchange',openRoute);
 render();
+openRoute();

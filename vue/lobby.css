@@ -106,3 +106,42 @@ footer{padding:28px 0}.empty,.userPanel{padding-top:36px}
 }
 @media(max-width:380px){.wrap{width:calc(100% - 24px)}.filters{gap:4px}.filters button{gap:3px;font-size:.8125rem}.games{gap:10px 7px}.cover span{font-size:.87rem}.like{width:27px;height:27px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Playable titles keep their own IDs so old favorites still open the same cards. */
+.type-6{--accent:#751308;--base:#280402}
+.type-7{--accent:#124aa2;--base:#06132e}
+.type-8{--accent:#66218b;--base:#23072e}
+.playCard{background:linear-gradient(115deg,var(--base),var(--accent))}
+.playCard .art{background-image:url(images/arcade.webp);background-position:var(--pos) .25%;background-size:303%}
+.playCard b,.playCard em{z-index:1;color:var(--gold);font-size:.82rem}
+.playCard b{position:absolute;left:0;top:0;background:linear-gradient(135deg,#ffedbd,#e7aa4c);color:#271807;border-radius:0 0 10px 0;padding:3px 10px;letter-spacing:.05em}
+.playCard em{font-style:normal;font-weight:600}
+.filters [data-cat=PG],.filters [data-cat=PP]{font-weight:750;letter-spacing:.04em}
+@media(min-width:961px){
+ .playCard{grid-column:span 2}
+ .playCard .cover{aspect-ratio:2.24;align-items:flex-start;justify-content:center;flex-direction:column;padding:4% 0 0 6%;gap:14px}
+ .playCard .art{left:auto;right:0;top:-6%;width:52%;mask-image:linear-gradient(90deg,transparent,black 34%);-webkit-mask-image:linear-gradient(90deg,transparent,black 34%)}
+ .playCard .cover:after{display:none}
+ .playCard .cover span{margin:0;font:bold clamp(1.1rem,1.65vw,1.39rem) var(--serif);letter-spacing:0;text-shadow:0 2px 5px #000}
+ .playCard em{background:#ffdb91;color:#36200b;padding:5px 17px;border-radius:30px;font-size:.9rem}
+ .games:has(.playCard) article:not(.playCard){align-self:start}
+}
+@media(max-width:960px){
+ .playCard .cover{flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;aspect-ratio:.7;padding-bottom:7%}
+ .playCard .cover:after{inset:40% 0 0;background:linear-gradient(transparent,var(--base) 57%,var(--base))}
+ .playCard .cover span{margin:0;font-size:clamp(.82rem,3.7vw,1.25rem);letter-spacing:0}
+ .playCard b{font-size:.76rem;padding:3px 7px}
+ .games article:not(.playCard){align-self:start}
+ .filters button{padding:0 10px}
+}
+@media(max-width:760px){
+ .filters{gap:5px}
+ .filters button{padding:0;min-width:0}
+ .filters button svg{display:none}
+ .filters [data-cat=PG],.filters [data-cat=PP]{font-size:.85rem}
+ .playCard .like{top:4px;right:4px}
+}
+@media(max-width:359px){
+ .playCard .cover span{font-size:.75rem}
+ .playCard .cover{gap:1px;aspect-ratio:.67}
+}
