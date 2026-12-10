@@ -23,7 +23,13 @@ const games=[
  ['经典轮盘','桌游','红黑相间的数字格围绕转盘排列，小球沿着外圈滚动，最后落进其中一格。','jingdian lunpan roulette'],
  ['虎虎生财','电子','三行五线','pg pgsoft fortune tiger huhushengcai 老虎','PG','pg-tiger'],
  ['奥林匹斯之门','电子','中线挑战','pp pragmaticplay gate gates of olympus zeus 宙斯 奥林匹斯','PP','pp-olympus'],
- ['经典六款','电子','六种玩法','pp pragmaticplay zplay 幸运九线 十线寻宝 财富25线 星光30线 帝国40线 宝石收集 合集','PP','pp-classics']
+ ['经典六款','电子','六种玩法','pp pragmaticplay zplay 幸运九线 十线寻宝 财富25线 星光30线 帝国40线 宝石收集 合集','PP','pp-classics'],
+ ['麻将胡了','电子','五列连消','pg pgsoft mahjong ways 1 majianghule 麻将胡了1 麻將胡了','PG','pg-mahjong'],
+ ['麻将胡了 2','电子','金牌百搭','pg pgsoft mahjong ways 2 majianghule2 麻将胡了二 麻將胡了2','PG','pg-mahjong-2'],
+ ['十倍金牛','电子','金牛百搭','pg pgsoft fortune ox shibeijinniu 牛牛','PG','pg-ox'],
+ ['鼠鼠福福','电子','福鼠寻宝','pg pgsoft fortune mouse shushufufu 老鼠','PG','pg-mouse'],
+ ['招财猫','电子','猫咪连消','pg pgsoft lucky neko zhaocaimao 招財貓','PG','pg-neko'],
+ ['双囍临门','电子','左右配对','pg pgsoft double fortune shuangxilinmen 双喜临门 雙囍臨門','PG','pg-double-fortune']
 ];
 const nav=[['home','首页'],['heart','收藏'],['clock','最近浏览'],['person','我的']];
 const cats=[['grid','全部'],['','PG'],['','PP'],['cards','棋牌'],['game','电子'],['fish','捕鱼'],['dice','桌游']];
@@ -65,8 +71,8 @@ function render(){
  <button data-page="1">${icon('heart')}我的收藏<b>${favorites.length} 款</b></button>
  <button data-page="2">${icon('clock')}最近浏览<b>${historyList.length} 款</b></button></div>`;return;
  }
- const ids=(page===1?favorites:page===2?historyList:[6,7,8,0,1,2,3,4,5]).filter(i=>
- (cat==='全部'||games[i][1]===cat||games[i][4]===cat)&&[games[i][0],games[i][1],games[i][3],games[i][4]].join('').toLowerCase().replaceAll(' ','').includes(query));
+ const ids=(page===1?favorites:page===2?historyList:[9,10,6,11,12,13,14,7,8,0,1,2,3,4,5]).filter(i=>
+ (cat==='全部'||games[i][1]===cat||games[i][4]===cat||(cat==="棋牌"&&(i===9||i===10)))&&[games[i][0],games[i][1],games[i][3],games[i][4]].join('').toLowerCase().replaceAll(' ','').includes(query));
  if(!ids.length){
  results.innerHTML='<div class="empty">'+icon(searching?'search':nav[page][0])+'<p>'+(searching?'没有找到匹配的游戏':page===1?'还没有收藏，点击封面上的爱心即可收藏':'浏览过的游戏会出现在这里')+'</p><button class="gold" data-page="0">返回首页</button></div>';return;
  }
@@ -74,7 +80,7 @@ function render(){
 }
 function playCard(i){
  const [name,,,,brand]=games[i];
- return `<article class="playCard type-${i}" style="--pos:${[0.3,50,99.7][i-6]}%">
+ return `<article class="playCard type-${i}${i>=9?" festival":""}" style="--pos:${[0.3,50,99.7][i%3]}%;--row:${i>=12?50:.3}%">
   <button class="cover" data-game="${i}" aria-label="${brand} 试玩 ${name}">
    <div class="art"></div><b>${brand}</b>
    <span>${name}</span><em>▶  试玩</em>
@@ -150,8 +156,9 @@ async function openRoute(){
  arcade.querySelector('button').onclick=returnHome;
  arcade.showModal();
  try{
-  const {mount}=await import('./games/arcade.js');
+  const {mount}=await import('./games/arcade.js?v=festival1');
   if(activeRoute!==slug)return;
+  arcade.scrollTop=0;
   leaveGame=mount(arcade,i,games[i],returnHome);
  }catch(err){
   console.error(err);

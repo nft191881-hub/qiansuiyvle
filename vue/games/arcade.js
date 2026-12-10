@@ -1,3 +1,4 @@
+import {festivalGame} from './festival.js';
 import {playSpin} from './pg/game-engine.js';
 import {EXPERIMENTAL_PROFILE} from './pg/config.js';
 import {createRng} from './pg/rng.js';
@@ -44,7 +45,10 @@ function instructions(type,mode){
  return ['从最左列沿连线连续匹配三个以上相同字符，皇冠可替代字符。','当前有 '+modes[mode][1]+' 条线。连续 3、4、5 个的分值分别为 A 10/25/100、K 8/20/80、Q 6/15/60、J 5/12/50、10 为 4/10/40、纯皇冠 50/200/500。集齐三个宝石或三个宝箱另加 5 分，同类每多一个再加 5 分。'];
 }
 export function mount(root,id,game,onBack){
- const type=id-6, rng=createRng(), width=type===2?5:3;
+ const type=id-6, rng=createRng();
+ const variant=id>=9?festivalGame(id,rng):null;
+ const width=variant?.heights.length??(type===2?5:3);
+ const drawTile=variant?.piece??(v=>piece(v,type));
  let mode=0, moving=false, timer, stopped=false, sound=false, audio;
  const key='ht-arcade-'+game[5]+'-';
  const fmt=n=>n.toLocaleString('zh-CN');
@@ -52,13 +56,13 @@ export function mount(root,id,game,onBack){
  const put=(k,v)=>{try{sessionStorage.setItem(key+k,v)}catch{}};
  if(type===2&&modes[+get('mode')])mode=+get('mode');
  const find=s=>root.querySelector(s);
- root.innerHTML=`<section class="machine type-${id}" aria-label="${game[0]}">
+ root.innerHTML=`<section class="machine type-${id}${variant?" festival":""}" aria-label="${game[0]}">
   <div class="machineTop">
    <button class="exit" autofocus><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>返回大厅</button>
    <button class="sound" aria-pressed="false">音效关</button>
   </div>
   <div class="gameHeading">
-   <div class="portrait" style="--pos:${[.25,50,99.75][type]}%"></div>
+   <div class="portrait" style="--pos:${[.25,50,99.75][type%3]}%;--row:${id>=12?50:.3}%"></div>
    <div><small>${game[4]} 风格 · 免费试玩</small><h2>${game[0]}</h2></div>
   </div>
   ${type===2?`<label class="modes">切换玩法<select aria-label="切换玩法">${modes.map(([n],i)=>'<option value="'+i+'">'+n+'</option>').join('')}</select></label>`:''}
@@ -67,6 +71,7 @@ export function mount(root,id,game,onBack){
    <div>本局得分<strong class="points"></strong></div>
    <div>累计积分<strong class="total"></strong></div>
   </div>
+  ${variant?.multipliers?`<div class="multipliers" aria-label="连消倍率">${variant.multipliers.map(n=>'<b>×'+n+'</b>').join('')}</div>`:''}
   <div class="frame"><div class="board" style="--cols:${width}"></div></div>
   <div class="message" role="status" aria-live="polite"></div>
   <div class="controls"><button class="gold start">开始试玩</button><button class="restart">重新开始</button></div>
@@ -96,32 +101,33 @@ export function mount(root,id,game,onBack){
    find('.total').textContent=fmt(state.total);
  }
  function paint(columns,cells=[],animate=false){
-  const pool=[tiger,greek,royal][type];
+  const pool=variant?.pool??[tiger,greek,royal][type];
   board.innerHTML=columns.map((col,c)=>{
-   const extra=animate?Array.from({length:9},()=>piece(rng.pick(pool),type)).join(''):'';
-   return '<div class="reel"><div class="strip" style="--time:'+(560+115*c)+'ms">'+col.map((v,r)=>{
-    const hit=cells.includes(c*3+r);
-    return '<div class="spot'+(hit?' hit':'')+'">'+piece(v,type)+'</div>'
+   const extra=animate?Array.from({length:col.length*3},()=>drawTile(rng.pick(pool))).join(''):'';
+   return '<div class="reel" style="--rows:'+col.length+'"><div class="strip" style="--time:'+(560+115*c)+'ms">'+col.map((v,r)=>{
+    const hit=cells.includes(c*(variant?10:3)+r);
+    return '<div class="spot'+(hit?' hit':'')+'">'+drawTile(v)+'</div>'
    }).join('')+extra+'</div></div>';
   }).join('');
   board.classList.toggle('rolling',animate);
  }
  function init(clear=false){
-  state={round:0,total:0,points:0,columns:initial[type],cells:[]};
+  state={round:0,total:0,points:0,columns:variant?.initial??initial[type],cells:[]};
   if(!clear){
    try{
     const old=JSON.parse(get(mode));
     const allowed=[tiger,greek,royal][type];
     if(old&&[old.round,old.total,old.points].every(Number.isSafeInteger)&&Array.isArray(old.cells)&&
-     old.columns.length===width&&old.columns.every(col=>col.length===3&&col.every(v=>v===null||allowed.includes(v))))state=old;
+     (variant?variant.valid(old.columns):old.columns.length===width&&old.columns.every(col=>col.length===3&&col.every(v=>v===null||allowed.includes(v)))))state=old;
    }catch{}
   }
   if(clear)put(mode,JSON.stringify(state));
-  const [hint,rule]=instructions(type,mode);
+  const [hint,rule]=variant?.info??instructions(type,mode);
+  showMultiplier(0);
   find('.hint').textContent=hint;find('details p').textContent=rule;
   paint(state.columns,state.cells);totals();
   start.textContent=state.round?'再玩一局':'开始试玩';
-  status.textContent=clear?'本轮积分已清零':state.round?'上局得分 '+fmt(state.points):['五条连线 · 福虎百搭','中线三个相同图案得分',modes[mode][0]][type];
+  status.textContent=clear?'本轮积分已清零':state.round?'上局得分 '+fmt(state.points):variant?.intro??['五条连线 · 福虎百搭','中线三个相同图案得分',modes[mode][0]][type];
   status.classList.remove('earned');
  }
  function lock(value){
@@ -129,23 +135,48 @@ export function mount(root,id,game,onBack){
   start.disabled=reset.disabled=value;
   if(select)select.disabled=value;
  }
+ function showMultiplier(step){
+  if(!variant?.multipliers)return;
+  const target=Math.min(step,variant.multipliers.length-1);
+  root.querySelectorAll('.multipliers b').forEach((item,n)=>item.classList.toggle('current',n===target));
+ }
  start.onclick=()=>{
   if(moving||stopped)return;
   lock(true);tone(340);
-  const res=type===0?pgRound(rng):type===1?olympus(rng):classic(rng,mode);
+  const frames=variant?variant.run():[type===0?pgRound(rng):type===1?olympus(rng):classic(rng,mode)];
+  const res=frames.at(-1);
+  const earned=frames.reduce((sum,f)=>sum+f.points,0);
+  const combos=frames.filter(f=>f.points>0).length;
+  showMultiplier(0);
   const animate=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   status.classList.remove('earned');status.textContent='转动中…';
   start.textContent='转动中…';find('.points').textContent='—';
-  paint(res.columns,[],animate);
-  timer=setTimeout(()=>{
+  paint(frames[0].columns,[],animate);
+  let subtotal=0;
+  function show(index){
     if(stopped)return;
-    state={round:state.round+1,total:state.total+res.points,points:res.points,columns:res.columns,cells:res.cells};
-    paint(res.columns,res.cells);put(mode,JSON.stringify(state));totals();
-    status.textContent=(res.label?res.label+' · ':'')+(res.points?'+'+fmt(res.points)+' 分':'本局未得分');
-    status.classList.toggle('earned',res.points>0);
-    tone(res.points?740:240);
+    const current=frames[index];
+    subtotal+=current.points;
+    paint(current.columns,current.cells);
+    if(current.points)showMultiplier(index);
+    if(index<frames.length-1){
+      find('.points').textContent=fmt(subtotal);
+      status.textContent=current.label+' · +'+fmt(current.points)+' 分';
+      status.classList.add('earned');
+      start.textContent='连消中…';
+      tone(490+index*52);
+      timer=setTimeout(()=>show(index+1),animate?710:130);
+      return;
+    }
+    state={round:state.round+1,total:state.total+earned,points:earned,columns:res.columns,cells:res.cells};
+    put(mode,JSON.stringify(state));totals();
+    const label=variant?.multipliers&&combos?combos+' 连消':res.label;
+    status.textContent=(label?label+' · ':'')+(earned?'+'+fmt(earned)+' 分':'本局未得分');
+    status.classList.toggle('earned',earned>0);
+    tone(earned?740:240);
     start.textContent='再玩一局';lock(false);
-  },animate?610+(width-1)*115:90);
+  }
+  timer=setTimeout(()=>show(0),animate?610+(width-1)*115:90);
  };
  if(select){
    select.value=String(mode);

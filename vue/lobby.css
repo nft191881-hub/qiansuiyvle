@@ -145,3 +145,12 @@ footer{padding:28px 0}.empty,.userPanel{padding-top:36px}
  .playCard .cover span{font-size:.75rem}
  .playCard .cover{gap:1px;aspect-ratio:.67}
 }
+
+/* Additional PG-style titles */
+.type-9{--accent:#086846;--base:#011b15}
+.type-10{--accent:#ac2616;--base:#330605}
+.type-11{--accent:#a95710;--base:#301000}
+.type-12{--accent:#a22554;--base:#32071b}
+.type-13{--accent:#027a85;--base:#011e2b}
+.type-14{--accent:#a21c53;--base:#3b0316}
+.playCard.festival .art{background-image:url(images/festival.webp);background-position:var(--pos) var(--row)}
