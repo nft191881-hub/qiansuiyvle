@@ -50,7 +50,7 @@ dialog.arcade.mj-stage::backdrop{background:radial-gradient(ellipse,#381504bf,#0
   box-shadow:0 0 0 .25cqw #ffcf65,inset 0 0 4cqw #0009}
 .m-reel{flex:1;min-width:0;position:relative;height:100%;overflow:hidden;border-inline:.14cqw solid #080f0f90}
 .m-band{height:100%;display:flex;flex-direction:column;position:relative}
-.m-old{position:absolute;inset:100% 0 auto}
+.m-strip{height:300%;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));will-change:transform}
 .m-second .m-reel:is(:first-child,:last-child){height:80%}
 .m-second .m-felt:before,.m-second .m-felt:after{content:"";position:absolute;width:18%;inset:0 auto 0 .9%;pointer-events:none;
   background-image:radial-gradient(circle at 50% 50%,#f3c756 0 6%,transparent 7% 21%,#cf942a 22% 26%,transparent 27%),linear-gradient(45deg,transparent 39%,#e5ae44 40% 44%,transparent 45% 55%,#e5ae44 56% 60%,transparent 61%);

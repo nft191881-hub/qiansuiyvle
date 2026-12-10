@@ -79,6 +79,8 @@ export function mount(root,id,game,onBack) {
     query('auto').innerHTML=auto?String(auto):icon('auto');
     query('auto').setAttribute('aria-label',auto?'停止连转':'自动旋转');
     query('auto').disabled=busy&&!auto;
+    query('spin').title=query('spin').getAttribute('aria-label');
+    query('auto').title=query('auto').getAttribute('aria-label');
     query('fast').setAttribute('aria-pressed',String(fast));
     query('sound').innerHTML=icon(muted?'mute':'sound');
     query('sound').setAttribute('aria-label',muted?'开启音效':'关闭音效');
@@ -130,23 +132,34 @@ export function mount(root,id,game,onBack) {
     }
   }
   async function deal(cols){
-    const oldBands=[...board.querySelectorAll('.m-band')];
+    const previous=[...board.querySelectorAll('.m-band')];
     paint(cols);
     const bands=[...board.querySelectorAll('.m-band')];
-    bands.forEach((band,i)=>{
-      const old=oldBands[i].cloneNode(true);
-      old.classList.add('m-old');
-      band.append(old);
-      motion(band,[{transform:'translateY(-100%)'},{transform:'translateY(-45%)',filter:'blur(4px)',offset:.38},
-        {transform:'translateY(3%)',filter:'blur(0px)',offset:.86},{transform:'none'}],465,i*85);
-    });
-    await delay(465);
-    for(let i=0;i<5&&alive;i++){
-      if(i) await delay(85);
-      if(!alive) return;
-      bands[i].lastChild.remove();
+    // Keep all three lengths of the strip inside its painted bounds during motion.
+    // A timer can finish early on slow devices, so release each reel on its own last frame.
+    const rolls=bands.map(async (band,i)=>{
+      const reel=band.parentElement;
+      const strip=document.createElement('div');
+      strip.className='m-strip';
+      const middle=band.cloneNode(true);
+      middle.setAttribute('aria-hidden','true');
+      previous[i].setAttribute('aria-hidden','true');
+      middle.append(middle.firstElementChild);
+      strip.append(band,middle,previous[i]);
+      reel.append(strip);
+      const slide=motion(strip,[
+        {transform:'translateY(-66.666667%)'},
+        {transform:'translateY(-31%)',filter:'blur(3px)',offset:.38},
+        {transform:'translateY(-2%)',filter:'blur(0px)',offset:.82},
+        {transform:'translateY(0)'}
+      ],510,i*87);
+      if(slide) await slide.finished.catch(()=>{});
+      if(!alive)return;
+      reel.replaceChildren(band);
       chime([cols[i].some(t=>t.name==='胡')?880:250+i*35],.105,'triangle');
-    }
+    });
+    await Promise.all(rolls);
+    if(reduce&&alive)await delay(850);
   }
   async function highlight(frame){
     const marked=[];
@@ -196,7 +209,7 @@ export function mount(root,id,game,onBack) {
     panel.innerHTML=button('close','关闭')+`<h3>${title}</h3>${body}`;
     panel.setAttribute('aria-label',title);
     shade.hidden=false;panel.scrollTop=0;
-    panel.querySelector('.m-primary,button:last-child')?.focus({preventScroll:true});
+    (panel.querySelector('.m-primary')||panel.querySelector('.m-close')).focus({preventScroll:true});
   }
   function menu(){
     const scores=Object.entries(spec.scores).map(([s,v])=>
@@ -327,7 +340,7 @@ export function mount(root,id,game,onBack) {
   document.addEventListener('visibilitychange',visibility);
   restore();
   return ()=>{
-    alive=false;auto=0;clearTimeout(timer);release?.();sound?.close();
+    alive=false;root.getAnimations?.({subtree:true}).forEach(a=>a.cancel());auto=0;clearTimeout(timer);release?.();sound?.close();
     root.removeEventListener('cancel',escape,true);
     root.removeEventListener('click',action);
     document.removeEventListener('visibilitychange',visibility);

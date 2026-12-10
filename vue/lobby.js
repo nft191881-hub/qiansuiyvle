@@ -156,7 +156,7 @@ async function openRoute(){
  arcade.querySelector('button').onclick=returnHome;
  arcade.showModal();
  try{
-  const {mount}=await (i===9||i===10 ? import('./games/mahjong.js?v=jade1') : import('./games/arcade.js?v=festival1'));
+  const {mount}=await (i===9||i===10 ? import('./games/mahjong.js?v=jade2') : import('./games/arcade.js?v=festival1'));
   if(activeRoute!==slug)return;
   arcade.scrollTop=0;
   leaveGame=mount(arcade,i,games[i],returnHome);
