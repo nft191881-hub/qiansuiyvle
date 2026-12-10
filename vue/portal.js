@@ -7,10 +7,38 @@ const games={
 };
 const read=k=>{try{const a=JSON.parse(localStorage.getItem('ht-portal-'+k));return Array.isArray(a)?a.filter(s=>typeof s==='string'):[]}catch{return []}};
 function save(k,a){try{localStorage.setItem('ht-portal-'+k,JSON.stringify(a.slice(0,100)));return true}catch{return false}}
-one('[data-provider-page]')?.addEventListener('click',event=>{
- const key=event.currentTarget.dataset.providerPage;
- save('recent',[key,...read('recent').filter(s=>s!==key)]);
-});
+const pending=one('[data-wait]');
+if(pending){
+ let slow;
+ const status=pending.querySelector('[role=status]');
+ function resetWait(){
+  clearTimeout(slow);
+  pending.hidden=true;
+ }
+ function stopWait(){
+  if(pending.hidden)return;
+  window.stop();
+  resetWait();
+ }
+ one('[data-cancel]').onclick=()=>{
+  stopWait();
+  one('[data-copy-info]').textContent='已停止等待。可重新打开官网，或复制链接到 Safari。';
+ };
+ one('.local-play')?.addEventListener('click',stopWait);
+ addEventListener('pageshow',resetWait);
+ addEventListener('pagehide',resetWait);
+ for(const link of list('[data-provider-page],.external-tools a')){
+  link.addEventListener('click',event=>{
+   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   const key=link.dataset.providerPage;
+   if(key)save('recent',[key,...read('recent').filter(s=>s!==key)]);
+   clearTimeout(slow);
+   pending.hidden=false;
+   status.textContent='正在打开 '+link.hostname+'…';
+   slow=setTimeout(()=>status.textContent='官网还没打开。可停止等待后重试。',6000);
+  });
+ }
+}
 const dialog=one('.arcade');
 let active='',unmount;
 function leave(){
