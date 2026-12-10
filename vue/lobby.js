@@ -30,17 +30,17 @@ let favorites=read('favorites'),historyList=read('history'),page=0,cat='全部',
 const save=()=>{try{localStorage.setItem('qs-favorites',JSON.stringify(favorites));localStorage.setItem('qs-history',JSON.stringify(historyList))}catch{}};
 const navButtons=nav.map(([k,n],i)=>'<button data-page="'+i+'">'+icon(k)+n+'</button>').join('');
 $('#app').innerHTML=`
-<header><div class="wrap top"><button class="brand" data-page="0"><img src="${APP_CONFIG.resource.logoUrl}" alt=""><span>${APP_CONFIG.app.name}<small>QIAN SUI CLUB</small></span></button>
+<header><div class="wrap top"><button class="brand" data-page="0"><img src="${APP_CONFIG.resource.logoUrl}" alt=""><span>${APP_CONFIG.app.name}<small>FEI LONG CLUB</small></span></button>
 <nav class="wide">${navButtons}</nav>
 <div class="actions"><button class="searchBtn" data-search aria-label="搜索游戏">${icon('search')}<span>搜索游戏</span></button><button class="profile" data-page="3" aria-label="我的">${icon('person')}</button></div></div></header>
 <main class="wrap">
-<section class="hero"><div class="copy"><div class="kicker">QIAN SUI CLUB</div><h1>尊享娱乐盛宴</h1><button class="gold" data-explore>${icon('compass')}探索游戏</button></div></section>
+<section class="hero"><div class="copy"><div class="kicker">FEI LONG CLUB</div><h1>尊享娱乐盛宴</h1><button class="gold" data-explore>${icon('compass')}探索游戏</button></div></section>
 <section class="library" id="library">
 <div class="toolbar"><h2></h2><div class="filters">${cats.map(([k,name])=>'<button data-cat="'+name+'">'+icon(k)+name+'</button>').join('')}</div></div>
 <div class="searchBox" hidden>${icon('search')}<input type="search" placeholder="输入游戏名称或分类" maxlength="40" aria-label="搜索游戏名称或分类"><button data-cancel>取消</button></div>
 <div id="results"></div>
 </section>
-<footer><span>◆</span> 千岁娱乐城 · 前端预览 <span>◆</span></footer>
+<footer><span>◆</span> 飞龙娱乐城 · 前端预览 <span>◆</span></footer>
 </main><nav class="mobile">${navButtons}</nav>
 <dialog aria-labelledby="detailName"></dialog>`;
 const art=i=>'<div class="art" style="--x:'+[(.2),'50','99.8'][i%3]+'%;--y:'+(i<3?'49.95':'99.8')+'%"></div>';
