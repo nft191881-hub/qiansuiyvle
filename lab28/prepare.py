@@ -11,13 +11,15 @@ seed={g:json.loads(j)['dt'] for g,j in re.findall("VALUES \\('([^']+)', '(.*)'\\
 titles=dict(re.findall(r'"(\d+)": "([^"]+)"',session))
 names='虎虎生财 牛牛生财 龙年大吉 兔年福运 鼠鼠生财 比基尼天堂 丛林宝藏 双喜临门 象财神 龙虎争霸 蝶恋花 幸运三叶草 小鸡快跑 发财树 超级射手 忍者狸猫 伊瓜苏之翼 金猪报财 现金狂热 狂野匪徒 僵尸危机 王者宝藏 阿兹特克宝藏 泰国水市 冰火双娇 阿波罗赏金 赏金女王 三只小猪 少林足球'.split()
 r=(S/'src/routes.ts').read_text()
+portrait_covers=json.loads(P("portrait-covers.json").read_text())
 catalog=[]
 for (i,g),zh in zip(games.items(),names):
  p=D/i
  if not p.exists():continue
  k={'bikine-paradise':'bikini-paradise','butterfly-blossom':'btrfly-blossom'}.get(g,g)
  imgs=sorted(p.rglob('*.jpg'),key=lambda f:f.stat().st_size,reverse=True)
- covers=[f for f in p.glob('*.jpg') if f.stat().st_size>0]
+ portrait=p/portrait_covers[i]
+ covers=[portrait] if portrait.is_file() else sorted(p.glob('*.jpg'))
  audio=sorted(p.rglob('*.mp3'),key=lambda f:f.stat().st_size,reverse=True)
  def urls(a):return ['/'+str(x.relative_to(D)) for x in a]
  catalog.append(dict(id=i,n=zh,en=titles.get(i,g.replace('-',' ').title()),cover=urls(covers or imgs)[0],images=urls(list(dict.fromkeys(covers+imgs))),audio=urls(audio),mode=k in seed))

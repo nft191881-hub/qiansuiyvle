@@ -11,6 +11,8 @@ const navigation = [['首页','⌂'],['活动','🎁'],['客服','♧'],['下载
 let currentSlide = 0;
 let currentFilter = '首页';
 let timer;
+let swipeStart;
+let suppressBannerClickUntil = 0;
 function recentIDs() {
   try {return JSON.parse(localStorage.getItem('ht.recent') || '[]')} catch {return []}
 }
@@ -59,7 +61,7 @@ function route() {
   const page=decodeURIComponent(location.hash.slice(1));
   const active=['活动','我的'].includes(page)?page:'首页';
   view.innerHTML=active==='活动'?slides.map((s,i)=>'<div class="activity">'+banner(i)+'</div>').join(''):active==='我的'?account():homepage();
-  if(active==='首页'){showSlide(currentSlide);timer=setInterval(()=>{if(!document.hidden&&!panel.open)showSlide((currentSlide+1)%slides.length)},6000)}
+  if(active==='首页'){showSlide(currentSlide);timer=setInterval(()=>{if(!document.hidden&&!panel.open&&!swipeStart)showSlide((currentSlide+1)%slides.length)},6000)}
   document.querySelector('#dock').innerHTML=navigation.map(([s,icon])=>'<button class="'+(s===active?'active':'')+'" data-nav="'+s+'"><b>'+icon+'</b>'+s+'</button>').join('');
 }
 function openPanel(html) {
@@ -90,8 +92,26 @@ function action(s) {
   if(s==='语言')details='大厅语言为简体中文，游戏资源使用葡萄牙语。';
   openPanel('<h2>'+s+'</h2><p>'+details+'</p>');
 }
+view.addEventListener('touchstart', event => {
+  if (!event.target.closest('#banner') || event.touches.length !== 1) return;
+  const point = event.touches[0];
+  swipeStart = {x: point.clientX, y: point.clientY, slide: currentSlide};
+}, {passive:true});
+view.addEventListener('touchcancel', () => { swipeStart = undefined });
+view.addEventListener('touchend', event => {
+  if (!swipeStart) return;
+  const start = swipeStart;
+  swipeStart = undefined;
+  const point = event.changedTouches[0];
+  const distance = point.clientX - start.x;
+  if (!document.querySelector('#banner') || Math.abs(distance) < 38 ||
+      Math.abs(distance) < Math.abs(point.clientY - start.y) * 1.35) return;
+  suppressBannerClickUntil = performance.now() + 350;
+  showSlide((start.slide + (distance < 0 ? 1 : -1) + slides.length) % slides.length);
+}, {passive:true});
 document.addEventListener('click',e=>{
   const target=e.target.closest('a,button');
+  if(target?.closest('#banner') && performance.now() < suppressBannerClickUntil)return;
   if(!target){if(e.target===panel)panel.close();return}
   if(target.matches('.close'))panel.close();
   else if(target.dataset.game)remember(target.dataset.game);
