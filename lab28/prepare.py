@@ -1,6 +1,9 @@
 from pathlib import Path as P
 import re,json,shutil,hashlib
 
+CURRENCY_CODE = 'CNY'
+CURRENCY_SYMBOL = '¥'
+
 D=P('public');S=P('source');C=S/'src/controllers'
 def data(x):
  x=re.sub(r'([,{]\s*)([a-zA-Z0-9_]+)\s*:',r'\1"\2":',x)
@@ -34,7 +37,8 @@ for (i,g),zh in zip(games.items(),names):
  f=C/(re.search('import '+ctl+' from "./controllers/([^"]+)"',r)[1]+'.ts')
  t=f.read_text().split('res.send({',1)[1].split('})',1)[0]
  try:info=data('{'+(re.sub(r"//[^\n]*","",t)+"}").replace('user[0].saldo','10000').replace('jsonformatado.dt.si','null').replace('jsonformatado.dt','null'))['dt']
- except Exception as e:print(g,e,t[:120]);info=dict(cs=[0.1],ml=[1],mxl=10,cc='BRL',bl=10000)
+ except Exception as e:print(g,e,t[:120]);info=dict(cs=[0.1],ml=[1],mxl=10,cc=CURRENCY_CODE,bl=10000)
+ info['cc']=CURRENCY_CODE
  info['ls']=seed[k];si=info['ls']['si'];si.update(bl=10000,blb=10000,blab=10000)
  if i == '101':
   # The Apollo client displays one ways count per reel and their product.
@@ -59,10 +63,14 @@ for (i,g),zh in zip(games.items(),names):
 assert len(catalog)==28
 raw=session.split('res.send({')[3].split('})')[0]
 raw=raw.replace('user[0].atk','"demo"').replace('gid: gi','gid: 0').replace('`game-api/${gamename}/`','""')
-(D/'session.js').write_text('window.sessionData='+json.dumps(data('{'+raw+'}')['dt'])+';')
+session_info=data('{'+raw+'}')['dt']
+session_info.update(cc=CURRENCY_CODE, cs=CURRENCY_SYMBOL)
+session_asset=D/'session.js'
+session_asset.write_text('window.sessionData='+json.dumps(session_info)+';')
+session_revision=hashlib.sha256(session_asset.read_bytes()).hexdigest()[:12]
 for f in D.glob('*/fixture.js'):
  h=f.parent/'index.html'
- h.write_text(h.read_text().replace('<script src="/demo.js?', '<script src="/session.js"></script><script src="/demo.js?'))
+ h.write_text(h.read_text().replace('<script src="/demo.js?', f'<script src="/session.js?v={session_revision}"></script><script src="/demo.js?'))
 
 # Mobile browsers retain static resources across deployments.
 for page in ['index.html', 'classic.html']:
