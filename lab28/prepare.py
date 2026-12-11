@@ -51,3 +51,14 @@ for f in D.glob('*/fixture.js'):
  h=f.parent/'index.html'
  h.write_text(h.read_text().replace('<script src="/demo.js">','<script src="/session.js"></script><script src="/demo.js">'))
 for i in ['67','1682240']:(D/i/'index.html').write_text('<meta http-equiv="refresh" content="0;url=/?media='+i+'">')
+
+# Mobile browsers retain static resources across deployments.
+import hashlib
+for page in ['index.html', 'classic.html']:
+ path = D / page
+ markup = path.read_text()
+ for resource in ('catalog.js', 'theme/lobby.js', 'theme/lobby.css'):
+  if f'"/{resource}"' in markup:
+   revision = hashlib.sha256((D / resource).read_bytes()).hexdigest()[:12]
+   markup = markup.replace(f'"/{resource}"', f'"/{resource}?v={revision}"')
+ path.write_text(markup)
