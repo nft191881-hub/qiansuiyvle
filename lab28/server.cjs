@@ -18,8 +18,17 @@ http.createServer((req,res)=>{
  let p;try{p=decodeURIComponent(new URL(req.url,'https://local').pathname)}catch{return end(400)}
  const file=path.resolve(root,'.'+p+(p.endsWith('/')?'index.html':''))
  if(!file.startsWith(root+'/')||file.includes('\0'))return end(404)
- fs.stat(file,(err,st)=>{
+ const textAsset=/\.(html|js|json|css)$/.test(file)
+ if(textAsset)res.setHeader('Vary','Accept-Encoding')
+ const gzipAccepted=(req.headers['accept-encoding']||'').split(',').some(item=>{
+   const [encoding,quality]=item.trim().split(/\s*;\s*/)
+   return encoding==='gzip' && (!quality || Number(quality.replace('q=',''))>0)
+ })
+ const useGzip=textAsset && !req.headers.range && gzipAccepted && fs.existsSync(file+'.gz')
+ const representation=useGzip ? file+'.gz' : file
+ fs.stat(representation,(err,st)=>{
  if(err||!st.isFile())return end(404)
+ if(useGzip)res.setHeader('Content-Encoding','gzip')
  const type=path.extname(file).slice(1)
  res.setHeader('Content-Type',({css:'text/css',html:'text/html;charset=utf-8',jpg:'image/jpeg',png:'image/png',js:'application/javascript',json:'application/json',mp3:'audio/mpeg',webp:'image/webp',ogg:'audio/ogg',ico:'image/x-icon',txt:'text/plain'})[type]||'application/octet-stream')
  res.setHeader('Cache-Control',type==='html'?'private,no-cache':'private,max-age=604800')
@@ -30,6 +39,6 @@ http.createServer((req,res)=>{
  if(m){start=Number(m[1]);if(m[2])stop=Math.min(stop,Number(m[2]));if(start>stop)return end(416);res.statusCode=206;res.setHeader('Content-Range','bytes '+start+'-'+stop+'/'+st.size)}
  res.setHeader('Content-Length',stop-start+1)
  if(req.method==='HEAD'||!st.size)return res.end()
- const src=fs.createReadStream(file,{start,end:stop});src.on('error',()=>res.destroy());res.on('close',()=>src.destroy());src.pipe(res)
+ const src=fs.createReadStream(representation,{start,end:stop});src.on('error',()=>res.destroy());res.on('close',()=>src.destroy());src.pipe(res)
  })
 }).listen(process.env.PORT||10000,'0.0.0.0')

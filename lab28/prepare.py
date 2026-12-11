@@ -1,5 +1,5 @@
 from pathlib import Path as P
-import re,json,shutil
+import re,json,shutil,hashlib
 
 D=P('public');S=P('source');C=S/'src/controllers'
 def data(x):
@@ -8,6 +8,12 @@ def data(x):
 session=(C/'sessioncontroller.ts').read_text()
 games=dict(re.findall('gi === "(\\d+)"\\) {\\s+gamename = "([^"]+)"',session));games['67']='shaolin-soccer'
 seed={g:json.loads(j)['dt'] for g,j in re.findall("VALUES \\('([^']+)', '(.*)'\\)",(S/'seed2.sql').read_text()+(S/'seed3.sql').read_text())}
+# These clients also ship a complete stationary reel layout in their response examples.
+for game in ('cash-mania', 'shaolin-soccer'):
+ example=next((S/'src/jsons'/game).glob('notcash*.ts')).read_text()
+ fields=re.search(r'\bsi:\s*(\{.*?\n\s*\}),\s*\n', example, re.S)[1]
+ fields=re.sub(r':\s*(saldo|cs|ml)\s*,', lambda m: ': '+{'saldo':'10000','cs':'0.02','ml':'1'}[m[1]]+',', fields)
+ seed[game]={'si':data(fields)}
 titles=dict(re.findall(r'"(\d+)": "([^"]+)"',session))
 names='虎虎生财 牛牛生财 龙年大吉 兔年福运 鼠鼠生财 比基尼天堂 丛林宝藏 双喜临门 象财神 龙虎争霸 蝶恋花 幸运三叶草 小鸡快跑 发财树 超级射手 忍者狸猫 伊瓜苏之翼 金猪报财 现金狂热 狂野匪徒 僵尸危机 王者宝藏 阿兹特克宝藏 泰国水市 冰火双娇 阿波罗赏金 赏金女王 三只小猪 少林足球'.split()
 r=(S/'src/routes.ts').read_text()
@@ -40,7 +46,8 @@ for (i,g),zh in zip(games.items(),names):
  html=(S/'dist/public'/i/'index.html').read_text()
  html=re.sub(r'<script src="https://cdn.socket.io.*?</script>\s*<script>.*?</script>','',html,flags=re.S)
  html=html.replace('<head>',"""<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval';connect-src 'self' data: blob:;object-src 'none';form-action 'none'"><script src="/%s/fixture.js"></script><script src="/demo.js"></script>"""%i)
- (p/'index.html').write_text(html)
+ demo_revision=hashlib.sha256((D/'demo.js').read_bytes()).hexdigest()[:12]
+ (p/'index.html').write_text(html.replace('<script src="/demo.js">', f'<script src="/demo.js?v={demo_revision}">'))
  print(i,g,len(samples),si.get('nst'))
 (D/'catalog.js').write_text('window.games='+json.dumps(catalog,ensure_ascii=False))
 assert len(catalog)==28
@@ -49,11 +56,9 @@ raw=raw.replace('user[0].atk','"demo"').replace('gid: gi','gid: 0').replace('`ga
 (D/'session.js').write_text('window.sessionData='+json.dumps(data('{'+raw+'}')['dt'])+';')
 for f in D.glob('*/fixture.js'):
  h=f.parent/'index.html'
- h.write_text(h.read_text().replace('<script src="/demo.js">','<script src="/session.js"></script><script src="/demo.js">'))
-for i in ['67','1682240']:(D/i/'index.html').write_text('<meta http-equiv="refresh" content="0;url=/?media='+i+'">')
+ h.write_text(h.read_text().replace('<script src="/demo.js?', '<script src="/session.js"></script><script src="/demo.js?'))
 
 # Mobile browsers retain static resources across deployments.
-import hashlib
 for page in ['index.html', 'classic.html']:
  path = D / page
  markup = path.read_text()

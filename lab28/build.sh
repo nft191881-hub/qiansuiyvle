@@ -7,3 +7,4 @@ cp -r source/dist/public/{[0-9]*,shared,tools,favicon,g} public/
 cp index.html classic.html demo.js public/
 cp -r theme public/
 python3 prepare.py
+python3 compress.py
