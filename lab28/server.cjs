@@ -21,7 +21,7 @@ http.createServer((req,res)=>{
  fs.stat(file,(err,st)=>{
  if(err||!st.isFile())return end(404)
  const type=path.extname(file).slice(1)
- res.setHeader('Content-Type',({html:'text/html;charset=utf-8',jpg:'image/jpeg',png:'image/png',js:'application/javascript',json:'application/json',mp3:'audio/mpeg',webp:'image/webp',ogg:'audio/ogg',ico:'image/x-icon',txt:'text/plain'})[type]||'application/octet-stream')
+ res.setHeader('Content-Type',({css:'text/css',html:'text/html;charset=utf-8',jpg:'image/jpeg',png:'image/png',js:'application/javascript',json:'application/json',mp3:'audio/mpeg',webp:'image/webp',ogg:'audio/ogg',ico:'image/x-icon',txt:'text/plain'})[type]||'application/octet-stream')
  res.setHeader('Cache-Control',type==='html'?'private,no-cache':'private,max-age=604800')
  res.setHeader('Service-Worker-Allowed','/')
  let start=0,stop=st.size-1
