@@ -24,7 +24,7 @@ function remember(id) {
 }
 function url(game) {
   if (!game.mode) return '/?media='+game.id;
-  return '/'+game.id+'/index.html?'+new URLSearchParams({operator_token:'Zm9saWFiZXQ=',btt:1,t:'demo',or:location.origin,api:location.origin,l:'pt'});
+  return '/'+game.id+'/index.html?'+new URLSearchParams({operator_token:'Zm9saWFiZXQ=',btt:1,t:'demo',or:location.origin,api:location.origin,l:game.id==='135'?'en':'pt'});
 }
 function card(game) {
   return '<div class="card"><a class="tile" data-game="'+game.id+'" href="'+url(game)+'"><img loading="lazy" src="'+game.cover+'" alt=""><span>'+game.n+'</span></a><a class="sound" data-game="'+game.id+'" href="/?media='+game.id+'">♫ '+(game.mode?'音画':'仅音画')+'</a></div>';

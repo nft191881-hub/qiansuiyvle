@@ -16,6 +16,14 @@ http.createServer((req,res)=>{
  }
  if(!['HEAD','GET'].includes(req.method))return end(405)
  let p;try{p=decodeURIComponent(new URL(req.url,'https://local').pathname)}catch{return end(400)}
+ if(p==='/135/index.html') {
+   const target=new URL(req.url,'https://local')
+   if(target.searchParams.get('l')!=='en'){
+     target.searchParams.set('l','en')
+     res.setHeader('Location',target.pathname+target.search)
+     return end(302)
+   }
+ }
  const file=path.resolve(root,'.'+p+(p.endsWith('/')?'index.html':''))
  if(!file.startsWith(root+'/')||file.includes('\0'))return end(404)
  const textAsset=/\.(html|js|json|css)$/.test(file)

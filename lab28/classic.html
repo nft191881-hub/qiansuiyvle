@@ -4,7 +4,7 @@
 </style><body><header><a href="/"><b>浩</b>浩天娱乐城</a><small>独立测试</small></header><div id="app"></div><script src="/catalog.js"></script>
 <script>
 const q=new URLSearchParams(location.search),g=games.find(x=>x.id===q.get('media')),app=document.querySelector('#app')
-const launch=g=>'/'+g.id+'/index.html?'+new URLSearchParams({operator_token:'Zm9saWFiZXQ=',btt:1,t:'demo',or:location.origin,api:location.origin,l:'pt'})
+const launch=g=>'/'+g.id+'/index.html?'+new URLSearchParams({operator_token:'Zm9saWFiZXQ=',btt:1,t:'demo',or:location.origin,api:location.origin,l:g.id==='135'?'en':'pt'})
 if(!g){
 app.innerHTML='<h1>游戏测试厅 <small>28 款</small></h1><p>点封面启动，点「音画」单独试听。游戏采用样例数据，界面为葡萄牙语，点击 Começar 开始。</p><section>'+games.map(x=>{
 let media='/?media='+x.id,href=x.mode?launch(x):media
