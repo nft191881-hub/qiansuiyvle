@@ -36,6 +36,10 @@ for (i,g),zh in zip(games.items(),names):
  try:info=data('{'+(re.sub(r"//[^\n]*","",t)+"}").replace('user[0].saldo','10000').replace('jsonformatado.dt.si','null').replace('jsonformatado.dt','null'))['dt']
  except Exception as e:print(g,e,t[:120]);info=dict(cs=[0.1],ml=[1],mxl=10,cc='BRL',bl=10000)
  info['ls']=seed[k];si=info['ls']['si'];si.update(bl=10000,blb=10000,blab=10000)
+ if i == '101':
+  # The Apollo client displays one ways count per reel and their product.
+  rows = len(si['rl']) // 6
+  si.update(nowpr=[rows] * 6, now=rows ** 6)
  samples=[]
  for file in (S/'src/jsons'/k).glob('*perda*.ts'):
   for m in re.finditer(r'\b(?:orl|rl)"?\s*:\s*(\[[0-9,\s]+\])',file.read_text()):
@@ -46,6 +50,8 @@ for (i,g),zh in zip(games.items(),names):
  html=(S/'dist/public'/i/'index.html').read_text()
  html=re.sub(r'<script src="https://cdn.socket.io.*?</script>\s*<script>.*?</script>','',html,flags=re.S)
  html=html.replace('<head>',"""<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval';connect-src 'self' data: blob:;object-src 'none';form-action 'none'"><script src="/%s/fixture.js"></script><script src="/demo.js"></script>"""%i)
+ fixture_revision=hashlib.sha256((p/'fixture.js').read_bytes()).hexdigest()[:12]
+ html=html.replace(f'/{i}/fixture.js"', f'/{i}/fixture.js?v={fixture_revision}"')
  demo_revision=hashlib.sha256((D/'demo.js').read_bytes()).hexdigest()[:12]
  (p/'index.html').write_text(html.replace('<script src="/demo.js">', f'<script src="/demo.js?v={demo_revision}">'))
  print(i,g,len(samples),si.get('nst'))
